@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Chiang Mai 2026 · 일정표 & 치앙마이 지도 동선표</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  :root {
+    --bg: #FAF7F2;
+    --surface: #FFFFFF;
+    --surface-soft: #F3EFE8;
+    --text: #1F2421;
+    --muted: #66706A;
+    --primary: #2B5B4E;
+    --primary-soft: #E5EFEA;
+    --accent: #C85A32;
+    --accent-soft: #FCECE5;
+    --gold: #B6862C;
+    --gold-soft: #FBF4E4;
+    --border: #E5DFD5;
+    --shadow: 0 4px 16px rgba(31, 36, 33, 0.06);
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans Thai", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    padding-bottom: 88px;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 500;
+    background: rgba(250, 247, 242, 0.96);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px 10px;
+  }
+  .header-top {
+    max-width: 780px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand-title { font-size: 1.05rem; font-weight: 800; color: var(--primary); margin: 0; }
+  .brand-sub { font-size: 0.74rem; color: var(--muted); margin: 2px 0 0; }
+  .lang-group {
+    display: flex;
+    background: var(--surface-soft);
+    padding: 3px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .lang-btn {
+    border: none;
+    background: transparent;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .lang-btn.active { background: var(--primary); color: #fff; }
+  main { max-width: 780px; margin: 0 auto; padding: 14px 16px 32px; }
+
+  .day-strip {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 14px;
+    scrollbar-width: none;
+  }
+  .day-strip::-webkit-scrollbar { display: none; }
+  .day-chip {
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 7px 11px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+    text-align: center;
+  }
+  .day-chip span { display: block; font-size: 0.67rem; font-weight: 500; color: var(--muted); }
+  .day-chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .day-chip.active span { color: rgba(255,255,255,0.85); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .day-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .day-badge {
+    font-size: 0.74rem;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .wake-badge {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--surface-soft);
+    color: var(--muted);
+  }
+  .wake-badge.must { background: var(--accent-soft); color: var(--accent); }
+  .day-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0 10px;
+    flex-wrap: wrap;
+  }
+  .day-title { font-size: 1.07rem; font-weight: 800; margin: 0; }
+  .jump-map-btn {
+    border: 1px solid var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary);
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 0.73rem;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .route-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.79rem;
+    margin-bottom: 12px;
+    background: var(--bg);
+    border-radius: 11px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .route-table th {
+    background: var(--surface-soft);
+    color: var(--primary);
+    font-weight: 800;
+    padding: 7px 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .route-table td {
+    padding: 8px 8px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .route-table tr:last-child td { border-bottom: none; }
+  .rt-time { font-weight: 800; color: var(--primary); white-space: nowrap; width: 92px; }
+  .rt-mode {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    margin-top: 3px;
+  }
+  .rt-link {
+    color: var(--text);
+    font-weight: 700;
+    text-decoration: none;
+    border-bottom: 1px dashed var(--primary);
+  }
+
+  .note-text {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin: 0 0 12px;
+    padding-left: 10px;
+    border-left: 2px solid var(--border);
+  }
+  .cond-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+  .cond-tab {
+    flex: 1;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    border-radius: 9px;
+    padding: 6px 8px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .cond-tab.active { background: var(--gold-soft); border-color: var(--gold); color: #7A5612; }
+  .cond-panel {
+    background: var(--gold-soft);
+    border: 1px solid rgba(182, 134, 44, 0.28);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.8rem;
+    color: #4F390E;
+    margin-bottom: 10px;
+  }
+
+  .switch-card {
+    background: #F4F8F6;
+    border: 1.5px solid var(--primary);
+    border-radius: 13px;
+    padding: 13px;
+    margin: 12px 0 4px;
+  }
+  .switch-tag {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #fff;
+    background: var(--primary);
+    padding: 3px 9px;
+    border-radius: 999px;
+    display: inline-block;
+    margin-bottom: 6px;
+  }
+  .switch-prompt { font-size: 0.8rem; font-weight: 700; margin: 4px 0 8px; }
+  .switch-btns { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .sw-btn {
+    flex: 1;
+    min-width: 82px;
+    border: 1px solid var(--primary);
+    background: #fff;
+    color: var(--primary);
+    border-radius: 9px;
+    padding: 7px 9px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .sw-btn.active { background: var(--primary); color: #fff; }
+  .sw-summary {
+    background: #fff;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.8rem;
+    border: 1px solid var(--border);
+  }
+  .place-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .map-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    text-decoration: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--primary);
+    padding: 5px 9px;
+    border-radius: 999px;
+    font-size: 0.73rem;
+    font-weight: 700;
+  }
+
+  /* 탭 2: 치앙마이 지도 동선표 전용 */
+  .map-panel {
+    background: var(--surface);
+    border: 1.5px solid var(--primary);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .map-top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .map-title { font-size: 0.96rem; font-weight: 800; color: var(--primary); margin: 0; }
+  .map-mode-toggle {
+    display: flex;
+    background: var(--surface-soft);
+    padding: 3px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    margin-bottom: 10px;
+    gap: 4px;
+  }
+  .mm-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .mm-btn.active { background: var(--primary); color: #fff; }
+  .map-controls { display: flex; gap: 6px; flex-wrap: wrap; }
+  .anim-btn {
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    padding: 7px 12px;
+    border-radius: 9px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .anim-btn.sec {
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  #svgMapWrap {
+    width: 100%;
+    border-radius: 13px;
+    overflow: hidden;
+    border: 1px solid #C8D8D0;
+    background: #EEF4EF;
+  }
+  #svgMapWrap svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  #chiangMaiMap {
+    width: 100%;
+    height: 360px;
+    border-radius: 13px;
+    border: 1px solid var(--border);
+    z-index: 1;
+    background: #EAE5DC;
+  }
+  .step-timeline {
+    margin-top: 12px;
+    display: grid;
+    gap: 7px;
+  }
+  .step-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 11px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .step-row.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+  .step-num {
+    width: 24px; height: 24px;
+    border-radius: 999px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 0.74rem;
+    font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .step-row.active .step-num { background: var(--accent); }
+  .step-info { flex: 1; min-width: 0; font-size: 0.8rem; }
+  .step-info strong { display: block; font-size: 0.84rem; }
+  .step-meta { font-size: 0.73rem; color: var(--muted); }
+
+  /* 탭 3: 장소 탭 */
+  .section-title { font-size: 1.04rem; font-weight: 800; margin: 4px 0 12px; color: var(--primary); }
+  .search-input {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 0.88rem;
+    margin-bottom: 10px;
+  }
+  .filter-row { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px; padding-bottom: 4px; }
+  .filter-pill {
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .filter-pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .place-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    margin-bottom: 9px;
+  }
+  .place-id {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    margin-right: 6px;
+  }
+  .place-id.extra { background: var(--accent-soft); color: var(--accent); }
+  .place-name { font-size: 0.9rem; font-weight: 800; margin: 3px 0 2px; }
+  .place-sub { font-size: 0.75rem; color: var(--muted); }
+  .map-go {
+    flex-shrink: 0;
+    text-decoration: none;
+    background: var(--primary);
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  nav.bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    z-index: 500;
+    background: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-around;
+    padding: 7px 6px calc(7px + env(safe-area-inset-bottom));
+  }
+  .nav-btn {
+    flex: 1;
+    max-width: 180px;
+    border: none;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 5px 4px;
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    border-radius: 10px;
+  }
+  .nav-btn .ico { font-size: 1.15rem; line-height: 1; }
+  .nav-btn.active { color: var(--primary); background: var(--primary-soft); }
+  .hidden { display: none !important; }
+  .num-pin {
+    background: var(--primary);
+    color: #fff;
+    border: 2px solid #fff;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 11px;
+    text-align: center;
+    line-height: 22px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  }
+  .num-pin.active {
+    background: var(--accent);
+    transform: scale(1.16);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div>
+      <h1 class="brand-title" id="appTitle">세윤과 나라의 치앙마이 일정표 & 지도 동선</h1>
+      <p class="brand-sub" id="appSub">2026.12.19(토) – 12.27(일) · F안 최종 검증본</p>
+    </div>
+    <div class="lang-group">
+      <button class="lang-btn active" data-lang="KO">한국어</button>
+      <button class="lang-btn" data-lang="EN">EN</button>
+      <button class="lang-btn" data-lang="TH">ไทย</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- TAB 1: 일정표 (깔끔하게 유지) -->
+  <section id="tab-schedule">
+    <div class="day-strip" id="schedDayStrip"></div>
+    <div id="daysContainer"></div>
+  </section>
+
+  <!-- TAB 2: 치앙마이 지도 동선표 (일자별 클릭 시 지도 이미지 + 움직이는 동선화) -->
+  <section id="tab-routemap" class="hidden">
+    <div class="day-strip" id="mapDayStrip"></div>
+    <div class="map-panel">
+      <div class="map-top-bar">
+        <h2 class="map-title" id="mapPanelTitle">🗺️ 일자별 이동 동선</h2>
+        <div class="map-controls">
+          <button class="anim-btn" id="playBtn" onclick="togglePlayRoute()">▶ 동선 이동 재생</button>
+          <button class="anim-btn sec" id="dlSvgBtn" onclick="downloadRoutePNG()">🖼️ 동선 이미지 저장</button>
+        </div>
+      </div>
+
+      <div class="map-mode-toggle">
+        <button class="mm-btn active" id="modeIllustBtn" onclick="setMapMode('illust')">🎨 치앙마이 지형 동선도 (오프라인 즉시 표시)</button>
+        <button class="mm-btn" id="modeRealBtn" onclick="setMapMode('real')">🌐 실제 도로 지도 (온라인 확대/축소)</button>
+      </div>
+
+      <!-- 1) 내장형 치앙마이 지형·권역 SVG 동선 이미지 -->
+      <div id="svgMapWrap"></div>
+
+      <!-- 2) 온라인 실제 도로 지도 (Leaflet) -->
+      <div id="chiangMaiMap" class="hidden"></div>
+
+      <!-- 21일 / 24일 스위치 연동 컨트롤 -->
+      <div id="mapSwitchBar"></div>
+
+      <!-- 순서별 이동 타임라인 -->
+      <div class="step-timeline" id="routeTimeline"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: 저장 장소 27개 & 거점 DB -->
+  <section id="tab-places" class="hidden">
+    <h2 class="section-title" id="placesHeading">저장 장소 27개 & 신규 거점 (전체 44곳)</h2>
+    <input type="search" id="placeSearch" class="search-input" />
+    <div class="filter-row" id="placeFilters"></div>
+    <div id="placesList"></div>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="schedule">
+    <span class="ico">📅</span>
+    <span id="navSchedule">일정표</span>
+  </button>
+  <button class="nav-btn" data-tab="routemap">
+    <span class="ico">🗺️</span>
+    <span id="navRoutemap">지도 동선표</span>
+  </button>
+  <button class="nav-btn" data-tab="places">
+    <span class="ico">📍</span>
+    <span id="navPlaces">장소·지도</span>
+  </button>
+</nav>
+
+<script>
+const PLACES = {"01": {"KO": "플레이웍스 숍앤카페", "EN": "PLAYWORKS Shop & Cafe", "TH": "PLAYWORKS ร้านของฝากและคาเฟ่", "coords": [18.8017, 98.9675], "zone": "nimman", "cat": "core", "tag": "12/25", "meta": {"KO": "매일 09:00~22:00 · Think Park 디자인 기념품샵", "EN": "Daily 09:00–22:00 · Design souvenir shop at Think Park", "TH": "เปิดทุกวัน 09:00–22:00 · ร้านของฝากดีไซน์โครงการ Think Park"}, "url": "https://www.google.com/maps/search/?api=1&query=PLAYWORKS+SHOP+%26+CAFE+Think+Park%2C+Chiang+Mai%2C+Thailand"}, "02": {"KO": "왓 우몽", "EN": "Wat Umong", "TH": "วัดอุโมงค์ (สวนพุทธธรรม)", "coords": [18.7834, 98.9512], "zone": "suthep", "cat": "core", "tag": "12/22", "meta": {"KO": "매일 04:00~20:00 · 수텝 숲속 동굴 사원 (복장 유의)", "EN": "Daily 04:00–20:00 · Forest tunnel temple in Suthep", "TH": "เปิดทุกวัน 04:00–20:00 · วัดอุโมงค์ โซนสุเทพ"}, "url": "https://www.google.com/maps/search/?api=1&query=Wat+Umong+Suan+Phutthatham+Suthep%2C+Chiang+Mai%2C+Thailand"}, "03": {"KO": "S17 님만 호텔", "EN": "S17 @ Nimman Hotel", "TH": "โรงแรม S17 @ Nimman", "coords": [18.7955, 98.9669], "zone": "nimman", "cat": "core", "tag": "12/19–26 숙소", "meta": {"KO": "님만 Soi 17 · 8박 메인 숙소 · 선체크인 확정 ✓ · 26일 18:30 키 반납", "EN": "Nimman Soi 17 · 8-night base hotel · Early check-in confirmed ✓", "TH": "นิมมาน ซอย 17 · ที่พักหลัก 8 คืน · ยืนยันเช็กอินก่อนแล้ว ✓"}, "url": "https://www.google.com/maps/search/?api=1&query=S17+at+Nimman+Hotel+Nimman+Soi+17%2C+Chiang+Mai%2C+Thailand"}, "04": {"KO": "라브른 (LaabReun)", "EN": "LaabReun Home Cuisine", "TH": "LaabReun Home Cuisine", "coords": [18.7755, 98.9585], "zone": "airport", "cat": "backup", "tag": "12/21 저녁 선택", "meta": {"KO": "월·수~일 10:00~23:00 (화요일 휴무) · Old Airport Rd 북부 가정식", "EN": "10:00–23:00 (Closed Tue) · Northern home cuisine near Old Airport Rd", "TH": "10:00–23:00 (หยุดวันอังคาร) · อาหารเหนือโฮมคุก"}, "url": "https://www.google.com/maps/search/?api=1&query=LaabReun+Home+Cuisine+Old+Airport+Road%2C+Chiang+Mai%2C+Thailand"}, "05": {"KO": "선데이마켓", "EN": "Sunday Walking Street", "TH": "ถนนคนเดินวันอาทิตย์ ท่าแพ", "coords": [18.7879, 98.9882], "zone": "oldtown", "cat": "core", "tag": "12/20 저녁", "meta": {"KO": "일요일만 17:00~22:00 · 타패~랏차담넌 올드타운 보행자 야시장", "EN": "Sun only 17:00–22:00 · Old Town walking street night market", "TH": "เฉพาะวันอาทิตย์ 17:00–22:00 · ถนนคนเดินท่าแพ–ราชดำเนิน"}, "url": "https://www.google.com/maps/search/?api=1&query=Sunday+Walking+Street+Ratchadamnoen+Old+City%2C+Chiang+Mai%2C+Thailand"}, "06": {"KO": "은우동 (긴우동)", "EN": "Gin Udon", "TH": "กินอูด้ง", "coords": [18.7852, 98.9934], "zone": "oldtown", "cat": "backup", "tag": "12/20·26 예비", "meta": {"KO": "매일 11:00~21:30 · 타패 남쪽 냉방 쾌적 우동집 (#14 품절 시 대안)", "EN": "Daily 11:00–21:30 · Sit-down udon backup near Tha Phae", "TH": "เปิดทุกวัน 11:00–21:30 · ร้านอูด้งนั่งสบายใกล้ประตูท่าแพ"}, "url": "https://www.google.com/maps/search/?api=1&query=Gin+Udon+69%2F1+Kotchasarn+Road%2C+Chiang+Mai%2C+Thailand"}, "07": {"KO": "로띠 빠 데", "EN": "Roti Pa Dae", "TH": "โรตีป้าเด", "coords": [18.7875, 98.9942], "zone": "oldtown", "cat": "backup", "tag": "12/20 간식 선택", "meta": {"KO": "매일 18:30~00:00 · 타패 로드 왓 마하완 앞 유명 로띠 노점", "EN": "Daily 18:30–00:00 · Famous street roti stall on Tha Phae Rd", "TH": "เปิดทุกวัน 18:30–00:00 · โรตีเจ้าดังหน้าวัดมหาวัน"}, "url": "https://www.google.com/maps/search/?api=1&query=Roti+Pa+Dae+Thapae+Road%2C+Chiang+Mai%2C+Thailand"}, "08": {"KO": "크렁 매카", "EN": "Khlong Mae Kha", "TH": "คลองแม่ข่า", "coords": [18.7811, 98.9992], "zone": "east", "cat": "backup", "tag": "12/25 일몰 선택", "meta": {"KO": "매일 16:00~22:00 · 올드타운 남동쪽 조명 운하 산책로 (18시 추천)", "EN": "Daily 16:00–22:00 · Canal evening walk best around sunset 18:00", "TH": "เปิดทุกวัน 16:00–22:00 · คลองแม่ข่า แนะนำช่วง 18:00 น."}, "url": "https://www.google.com/maps/search/?api=1&query=Khlong+Mae+Kha+Canal%2C+Chiang+Mai%2C+Thailand"}, "09": {"KO": "그래프 카페 올드타운 본점", "EN": "GRAPH Cafe (Ratvithi Original)", "TH": "GRAPH Cafe สาขาดั้งเดิม ถนนราชวิถี", "coords": [18.7932, 98.9897], "zone": "oldtown", "cat": "core", "tag": "12/26 커피", "meta": {"KO": "매일 09:00~17:00 · 25/1 Ratvithi Rd (#14 푸카오파이 도보 1분)", "EN": "Daily 09:00–17:00 · Original Ratvithi branch (1-min from #14)", "TH": "เปิดทุกวัน 09:00–17:00 · สาขาแรกถนนราชวิถี (เดิน 1 นาทีจาก #14)"}, "url": "https://www.google.com/maps/search/?api=1&query=GRAPH+Cafe+Ratvithi+Old+City%2C+Chiang+Mai%2C+Thailand"}, "10": {"KO": "프라우드프라우드프라우드", "EN": "Proudproudproud", "TH": "Proudproudproud แม่กำปอง", "coords": [18.8643, 99.3521], "zone": "maekampong", "cat": "core", "tag": "12/23 카페", "meta": {"KO": "월·수~일 08:30~17:00 (화요일 휴무) · 메캄퐁 계곡 옆 숲속 카페", "EN": "08:30–17:00 (Closed Tue) · Streamside forest café in Mae Kampong", "TH": "08:30–17:00 (หยุดวันอังคาร) · คาเฟ่ริมลำธารแม่กำปอง"}, "url": "https://www.google.com/maps/search/?api=1&query=Proudproudproud+Mae+Kampong+Mae+On%2C+Chiang+Mai%2C+Thailand"}, "11": {"KO": "카오 바 프엉", "EN": "Kao Ba Feung", "TH": "Kao Ba Feung แม่กำปอง", "coords": [18.863, 99.351], "zone": "maekampong", "cat": "backup", "tag": "미방문 보존", "meta": {"KO": "매일 08:30~21:00 · 평점 3.4로 보류 (메캄퐁 마을 내 Kangjong 권장)", "EN": "3.4★ · Kept on list only; village restaurants recommended instead", "TH": "คะแนน 3.4 · เก็บไว้ในลิสต์ แนะนำร้านในหมู่บ้านแทน"}, "url": "https://www.google.com/maps/search/?api=1&query=Kao+Ba+Feung+Mae+Kampong+Huai+Kaeo%2C+Chiang+Mai%2C+Thailand"}, "12": {"KO": "퐁양 정글코스터·짚라인", "EN": "Pongyang Jungle Coaster & Zipline", "TH": "โป่งแยง จังเกิ้ลโคสเตอร์", "coords": [18.9022, 98.8185], "zone": "maerim", "cat": "core", "tag": "12/21 오전", "meta": {"KO": "매일 08:30~17:00 (마감 16:00) · 코스터 먼저 탑승 후 11:45 A/B 결정", "EN": "Daily 08:30–17:00 · Ride coaster first, decide afternoon at 11:45", "TH": "เปิดทุกวัน 08:30–17:00 · เล่นโคสเตอร์ก่อนแล้วเลือกแผน 11:45 น."}, "url": "https://www.google.com/maps/search/?api=1&query=Pong+Yang+Jungle+Coaster+and+Zipline+Mae+Rim%2C+Chiang+Mai%2C+Thailand"}, "13": {"KO": "더 바리스트로 아시안 스타일", "EN": "The Baristro Asian Style", "TH": "The Baristro Asian Style", "coords": [18.7912, 98.9515], "zone": "suthep", "cat": "backup", "tag": "12/22 선택", "meta": {"KO": "매일 08:00~18:00 · 수텝 대형 카페 (입장권 80 THB 음료 전액 차감)", "EN": "Daily 08:00–18:00 · 80 THB entry ticket credited toward drink", "TH": "เปิดทุกวัน 08:00–18:00 · ค่าเข้า 80 บาทใช้เป็นส่วนลดเครื่องดื่ม"}, "url": "https://www.google.com/maps/search/?api=1&query=The+Baristro+Asian+Style+Suthep%2C+Chiang+Mai%2C+Thailand"}, "14": {"KO": "푸카오파이 우돔폰 누들", "EN": "Phu Khao Fai Udompol Noodle", "TH": "ก๋วยเตี๋ยวภูเขาไฟอุดมผล", "coords": [18.7933, 98.9901], "zone": "oldtown", "cat": "core", "tag": "12/26 점심", "meta": {"KO": "월~토 10:30~14:30 (일요일 휴무) · 조기 품절 주의, 12시 전 도착 필수", "EN": "Mon–Sat 10:30–14:30 (Closed Sun) · Arrive before noon!", "TH": "จ.–ส. 10:30–14:30 (หยุดอาทิตย์) · ควรถึงก่อนเที่ยงของหมดไว"}, "url": "https://www.google.com/maps/search/?api=1&query=Phu+Khao+Fai+Udomphon+Noodles+20+Ratvithi%2C+Chiang+Mai%2C+Thailand"}, "15": {"KO": "플립스 앤 플립스 도넛", "EN": "Flips & Flips Donuts", "TH": "Flips & Flips โดนัท", "coords": [18.8018, 98.9798], "zone": "santitham", "cat": "core", "tag": "12/25 디저트", "meta": {"KO": "월~수·금~일 09:00~16:00 (목요일 휴무 · 24일 불가) · 수제 도넛", "EN": "09:00–16:00 (Closed Thu) · Artisan donuts after #16 lunch", "TH": "09:00–16:00 (หยุดวันพฤหัสฯ) · โดนัทโฮมเมดย่านสันติธรรม"}, "url": "https://www.google.com/maps/search/?api=1&query=Flips+and+Flips+Donuts+Hassadisewi%2C+Chiang+Mai%2C+Thailand"}, "16": {"KO": "카우써이 매싸이", "EN": "Khao Soi Mae Sai", "TH": "ข้าวซอยแม่สาย", "coords": [18.7995, 98.9752], "zone": "santitham", "cat": "core", "tag": "12/25 점심", "meta": {"KO": "월~토 08:00~16:00 (일요일 휴무) · 미슐랭 카우써이 · 현금 결제 필수", "EN": "Mon–Sat 08:00–16:00 (Closed Sun) · Michelin Khao Soi · Cash only", "TH": "จ.–ส. 08:00–16:00 (หยุดอาทิตย์) · ข้าวซอยมิชลิน รับเงินสด"}, "url": "https://www.google.com/maps/search/?api=1&query=Khao+Soi+Mae+Sai+Ratchaphruek%2C+Chiang+Mai%2C+Thailand"}, "17": {"KO": "카우써이 룽쁘라낏 깟꼼", "EN": "Khao Soi Lung Prakit Kad Kom", "TH": "ข้าวซอยลุงประกิจ กาดก้อม", "coords": [18.7762, 98.9838], "zone": "oldtown", "cat": "backup", "tag": "예비 후보", "meta": {"KO": "매일 09:30~16:30 · 넷플릭스 방영 하이야 지역 카우써이 예비", "EN": "Daily 09:30–16:30 · Hai Ya Khao Soi backup", "TH": "เปิดทุกวัน 09:30–16:30 · ข้าวซอยสำรองย่านหายยา"}, "url": "https://www.google.com/maps/search/?api=1&query=Khao+Soi+Lung+Prakit+Kad+Kom+Hai+Ya%2C+Chiang+Mai%2C+Thailand"}, "18": {"KO": "흐언수텝", "EN": "Huen Suthep", "TH": "เฮือนสุเทพ", "coords": [18.8038, 98.9546], "zone": "suthep", "cat": "backup", "tag": "화요일 휴무", "meta": {"KO": "월·수~일 10:30~21:00 (화요일 휴무로 22일 점심에서 제외)", "EN": "10:30–21:00 (Closed Tuesdays · excluded from 22 Dec)", "TH": "10:30–21:00 (หยุดวันอังคาร)"}, "url": "https://www.google.com/maps/search/?api=1&query=Huen+Suthep+Suthep%2C+Chiang+Mai%2C+Thailand"}, "19": {"KO": "흐언무안짜이", "EN": "Huen Muan Jai", "TH": "เฮือนม่วนใจ๋", "coords": [18.7999, 98.975], "zone": "santitham", "cat": "core", "tag": "12/20·25 식사", "meta": {"KO": "11:00~15:00, 17:00~21:00 (수요일 휴무 · 전 영업일 15~17시 브레이크)", "EN": "11–15 & 17–21 (Closed Wed · Daily break 15:00–17:00)", "TH": "11:00–15:00 และ 17:00–21:00 (หยุดพุธ · พัก 15:00–17:00)"}, "url": "https://www.google.com/maps/search/?api=1&query=Huen+Muan+Jai+Ratchaphruek%2C+Chiang+Mai%2C+Thailand"}, "20": {"KO": "치앙마이대 정문 학생 야시장", "EN": "Kad Na Mor Market", "TH": "กาดหน้ามอ มช.", "coords": [18.8035, 98.9542], "zone": "suthep", "cat": "backup", "tag": "12/22 저녁 선택", "meta": {"KO": "매일 17:00~22:30 · CMU 정문 맞은편 로컬 학생 야시장", "EN": "Daily 17:00–22:30 · Student night market opposite CMU", "TH": "เปิดทุกวัน 17:00–22:30 · ตลาดนัดนักศึกษาหน้า มช."}, "url": "https://www.google.com/maps/search/?api=1&query=Kad+Na+Mor+Market+Chiang+Mai+University+front+gate%2C+Chiang+Mai%2C+Thailand"}, "21": {"KO": "원님만 (One Nimman)", "EN": "One Nimman", "TH": "วันนิมมาน", "coords": [18.8002, 98.9678], "zone": "nimman", "cat": "core", "tag": "12/24·25 산책", "meta": {"KO": "매일 11:00~22:00 · 크리스마스 트리·마켓·쇼핑 복합몰", "EN": "Daily 11:00–22:00 · Nimman landmark mall & Christmas tree", "TH": "เปิดทุกวัน 11:00–22:00 · จุดเดินเล่นและต้นคริสต์มาสนิมมาน"}, "url": "https://www.google.com/maps/search/?api=1&query=One+Nimman+Nimmanhaemin%2C+Chiang+Mai%2C+Thailand"}, "22": {"KO": "아디락 피자 본점", "EN": "Adirak Pizza (Baan Kang Wat)", "TH": "Adirak Pizza สาขาบ้านข้างวัด", "coords": [18.7772, 98.9488], "zone": "suthep", "cat": "core", "tag": "12/22 점심", "meta": {"KO": "매일 11:00~22:30 · 반캉왓 바로 옆 수제 화덕피자 본점", "EN": "Daily 11:00–22:30 · Wood-fired pizza right beside Baan Kang Wat", "TH": "เปิดทุกวัน 11:00–22:30 · พิซซ่าเตาถ่านข้างบ้านข้างวัด"}, "url": "https://www.google.com/maps/search/?api=1&query=Adirak+Pizza+Baan+Kang+Wat+Suthep%2C+Chiang+Mai%2C+Thailand"}, "23": {"KO": "마하랍 치앙마이", "EN": "Maha Larb CNX", "TH": "Maha Larb CNX", "coords": [18.7988, 98.9655], "zone": "nimman", "cat": "backup", "tag": "심야 야식 예비", "meta": {"KO": "매일 11:00~익일 03:00 · 님만 도보권 심야 북부식 소접시 요리", "EN": "Daily 11:00–03:00 · Late-night northern Thai dishes in Nimman", "TH": "เปิดทุกวัน 11:00–03:00 · อาหารเหนือรอบดึกย่านนิมมาน"}, "url": "https://www.google.com/maps/search/?api=1&query=Maha+Larb+CNX%2C+Chiang+Mai%2C+Thailand"}, "24": {"KO": "케이크 반 삐얌숙", "EN": "Cake Baan Piemsuk", "TH": "เค้กบ้านเปี่ยมสุข", "coords": [18.7938, 99.0033], "zone": "east", "cat": "core", "tag": "12/24 케이크", "meta": {"KO": "매일 09:30~18:30 · 핑강 동쪽 Wat Ket 코코넛 파이·케이크 픽업", "EN": "Daily 09:30–18:30 · Coconut pie & cake pickup in Wat Ket", "TH": "เปิดทุกวัน 09:30–18:30 · ร้านเค้กมะพร้าวชื่อดังย่านวัดเกต"}, "url": "https://www.google.com/maps/search/?api=1&query=Cake+Baan+Piemsuk+Wat+Ket+Charoen+Rat%2C+Chiang+Mai%2C+Thailand"}, "25": {"KO": "수끼 창프악 CMU 후문점", "EN": "Suki Changphuak (Behind CMU)", "TH": "สุกี้ช้างเผือก สาขาหลัง มช.", "coords": [18.7924, 98.9562], "zone": "suthep", "cat": "backup", "tag": "12/22 저녁 선택", "meta": {"KO": "매일 09:00~00:00 · 치앙마이대 후문 매장 (창푸악 게이트 노점 아님)", "EN": "Daily 09:00–00:00 · Behind CMU branch with comfortable seating", "TH": "เปิดทุกวัน 09:00–00:00 · สาขาหลัง มช. นั่งสบาย"}, "url": "https://www.google.com/maps/search/?api=1&query=Suki+Changphuak+Behind+Chiang+Mai+University%2C+Chiang+Mai%2C+Thailand"}, "26": {"KO": "마고코로 티하우스", "EN": "Magokoro Teahouse", "TH": "Magokoro Teahouse มีใจให้มัทฉะ", "coords": [18.7785, 99.0005], "zone": "east", "cat": "backup", "tag": "말차 카페 예비", "meta": {"KO": "매일 10:00~21:00 · 창클란 일본 정원풍 프리미엄 말차 전문점", "EN": "Daily 10:00–21:00 · Japanese garden matcha teahouse", "TH": "เปิดทุกวัน 10:00–21:00 · คาเฟ่มัทฉะสวนญี่ปุ่นย่านช้างคลาน"}, "url": "https://www.google.com/maps/search/?api=1&query=Magokoro+Teahouse+Chang+Khlan%2C+Chiang+Mai%2C+Thailand"}, "27": {"KO": "징짜이 주말 파머스마켓", "EN": "Jing Jai Farmers Market", "TH": "ตลาดจริงใจ Farmers Market", "coords": [18.8062, 98.9955], "zone": "east", "cat": "core", "tag": "12/26 오전", "meta": {"KO": "토·일 주말마켓 06:30~15:00 · 12/26(토) 09:30~11:30 방문", "EN": "Sat–Sun Farmers Market 06:30–15:00 · Visit Sat 26 Dec morning", "TH": "ตลาดนัดเสาร์–อาทิตย์ 06:30–15:00 · แวะเช้าวันเสาร์ที่ 26"}, "url": "https://www.google.com/maps/search/?api=1&query=Jing+Jai+Farmers+Market+Chiang+Mai%2C+Chiang+Mai%2C+Thailand"}, "syn": {"KO": "SYN 부티크 호텔 (Savour)", "EN": "SYN Boutique Hotel (Savour)", "TH": "โรงแรม SYN บูทีค (Savour)", "coords": [18.8078, 98.9598], "zone": "nimman", "cat": "core", "tag": "12/24 디너 19:00", "meta": {"KO": "14/28 Cholprathan Rd · 12/24 19:00 이브 디너 확정 (2인 3,790 THB)", "EN": "14/28 Cholprathan Rd · 24 Dec 19:00 Eve Dinner (3,790 THB for 2)", "TH": "14/28 ถ.ชลประทาน · ดินเนอร์ 24 ธ.ค. 19:00 น. (3,790 บาท)"}, "url": "https://www.google.com/maps/search/?api=1&query=SYN+Boutique+Hotel+Chiang+Mai%2C+Thailand"}, "budgetcatcher": {"KO": "버짓캐처 님만 지점", "EN": "BudgetCatcher Nimman Office", "TH": "BudgetCatcher สาขานิมมาน", "coords": [18.7952, 98.9693], "zone": "nimman", "cat": "core", "tag": "12/21·24·25 차량", "meta": {"KO": "51 Siri Mangkalajarn Rd · S17 도보 4분 · 21일 09:00 인수 / 반납 A·B", "EN": "51 Siri Mangkalajarn Rd · 4-min walk from S17 · Car pickup/return", "TH": "51 ถ.ศิริมังคลาจารย์ · จุดรับและคืนรถเช่า"}, "url": "https://www.google.com/maps/search/?api=1&query=BudgetCatcher+Nimman+Office+51+Siri+Mangkalajarn+Road%2C+Chiang+Mai%2C+Thailand"}, "ang_doi": {"KO": "퐁양 앙도이 레스토랑", "EN": "Pong Yaeng Ang Doi", "TH": "โป่งแยงแอ่งดอย", "coords": [18.898, 98.8215], "zone": "maerim", "cat": "core", "tag": "12/21 점심", "meta": {"KO": "매일 09:30~20:00 · 매림 코스터 인근 계곡·가든 뷰 레스토랑", "EN": "Daily 09:30–20:00 · Scenic restaurant near Pongyang Coaster", "TH": "เปิดทุกวัน 09:30–20:00 · ร้านอาหารวิวสวยใกล้โป่งแยง"}, "url": "https://www.google.com/maps/search/?api=1&query=Pong+Yaeng+Ang+Doi+Mae+Rim%2C+Chiang+Mai%2C+Thailand"}, "hi_cafe": {"KO": "하이 카페 앤 비스트로", "EN": "Hi cafe & bistro", "TH": "Hi cafe & bistro", "coords": [18.895, 98.825], "zone": "maerim", "cat": "backup", "tag": "12/21 점심 대안", "meta": {"KO": "매일 08:30~20:30 · 매림 코스터 인근 양식·브런치 대안", "EN": "Daily 08:30–20:30 · Brunch & bistro option in Mae Rim", "TH": "เปิดทุกวัน 08:30–20:30 · ร้านบรันช์โซนแม่ริม"}, "url": "https://www.google.com/maps/search/?api=1&query=Hi+cafe+and+bistro+Pong+Yaeng+Mae+Rim%2C+Chiang+Mai%2C+Thailand"}, "tree_top": {"KO": "트리톱 카페 팡룽", "EN": "Tree Top Cafe Panglung", "TH": "Tree Top Cafe Panglung", "coords": [18.881, 98.841], "zone": "maerim", "cat": "core", "tag": "12/21 뷰카페", "meta": {"KO": "08:30~17:30 · 매림 복귀 길 나무 위 숲속 전망 카페 (옵션 A)", "EN": "08:30–17:30 · Forest treetop café on the way back (Plan A)", "TH": "08:30–17:30 · คาเฟ่วิวป่าบนต้นไม้ (แผน A)"}, "url": "https://www.google.com/maps/search/?api=1&query=Tree+Top+Cafe+Panglung+Mae+Rim%2C+Chiang+Mai%2C+Thailand"}, "mon_jam": {"KO": "몬쨈 전망대", "EN": "Mon Jam Viewpoint", "TH": "จุดชมวิวม่อนแจ่ม", "coords": [18.9367, 98.8224], "zone": "maerim", "cat": "backup", "tag": "12/21 B-2 선택", "meta": {"KO": "정오 전 코스터 종료 & 맑은 날만 진입 (14:30 이후 진입 금지)", "EN": "Only if coaster ends <12:00 & clear sky (no entry after 14:30)", "TH": "เฉพาะเสร็จก่อนเที่ยงและฟ้าใส (ห้ามขึ้นหลัง 14:30 น.)"}, "url": "https://www.google.com/maps/search/?api=1&query=Mon+Jam+Viewpoint+Mae+Rim%2C+Chiang+Mai%2C+Thailand"}, "baan_kang_wat": {"KO": "반캉왓 예술가 마을", "EN": "Baan Kang Wat Artists' Village", "TH": "บ้านข้างวัด", "coords": [18.7766, 98.9483], "zone": "suthep", "cat": "core", "tag": "12/22 오전", "meta": {"KO": "화~일 10:00~18:00 (월요일 휴무) · 수텝 공방·카페 예술가 마을", "EN": "Tue–Sun 10:00–18:00 (Closed Mon) · Suthep artists' village", "TH": "อ.–อา. 10:00–18:00 (หยุดวันจันทร์) · หมู่บ้านศิลปินบ้านข้างวัด"}, "url": "https://www.google.com/maps/search/?api=1&query=Baan+Kang+Wat+Suthep%2C+Chiang+Mai%2C+Thailand"}, "villa_vadee": {"KO": "빌라 와디 메캄퐁", "EN": "Villa Vadee Maekampong", "TH": "วิลลา วาดี แม่กำปอง", "coords": [18.8648, 99.3516], "zone": "maekampong", "cat": "core", "tag": "12/23–24 숙소", "meta": {"KO": "체크인 14~20시 / 아웃 11시 · 무료 전용 주차 · 현장 추가 200 THB", "EN": "Check-in 14–20 / Out 11:00 · Free on-site parking · +200 THB", "TH": "เช็กอิน 14–20 / เอาต์ 11:00 · ที่จอดรถฟรี · จ่ายเพิ่ม 200 บาท"}, "url": "https://www.google.com/maps/search/?api=1&query=Villa+Vadee+Maekampong+Mae+Kampong%2C+Chiang+Mai%2C+Thailand"}, "kangjong": {"KO": "깡종 레스토랑 (메캄퐁)", "EN": "Kangjong Restaurant", "TH": "Kangjong Restaurant แม่กำปอง", "coords": [18.8638, 99.3513], "zone": "maekampong", "cat": "core", "tag": "12/23 저녁", "meta": {"KO": "10:00~21:00 · 메캄퐁 마을 내 고평점 도보권 저녁 식당 1순위", "EN": "10:00–21:00 · Top-rated walkable village dinner spot", "TH": "10:00–21:00 · ร้านมื้อเย็นคะแนนดีในหมู่บ้านแม่กำปอง"}, "url": "https://www.google.com/maps/search/?api=1&query=Kangjong+Restaurant+Mae+Kampong+village%2C+Chiang+Mai%2C+Thailand"}, "at_mae": {"KO": "앳 메캄퐁", "EN": "At-Mae-Kampong", "TH": "At-Mae-Kampong", "coords": [18.8635, 99.3508], "zone": "maekampong", "cat": "backup", "tag": "12/23 저녁 대안", "meta": {"KO": "08:00~20:00 · 메캄퐁 마을 도보권 저녁 식당 대안", "EN": "08:00–20:00 · Walkable village dinner alternative", "TH": "08:00–20:00 · ร้านอาหารทางเลือกในหมู่บ้าน"}, "url": "https://www.google.com/maps/search/?api=1&query=At+Mae+Kampong+Restaurant+Mae+Kampong%2C+Chiang+Mai%2C+Thailand"}, "saruda": {"KO": "사루다 파이니스트 페이스트리", "EN": "Saruda Finest Pastry", "TH": "Saruda Finest Pastry ย่านนิมมาน", "coords": [18.8005, 98.9676], "zone": "nimman", "cat": "backup", "tag": "12/24 케이크 대안", "meta": {"KO": "원님만(11~22시) / 마야몰(10~22시) · 당일 과일 모양 쁘띠 무스케이크", "EN": "One Nimman / MAYA · Same-day fruit mousse petit cakes", "TH": "วันนิมมาน / MAYA · เค้กมูสผลไม้ซื้อวันจริงได้"}, "url": "https://www.google.com/maps/search/?api=1&query=Saruda+Finest+Pastry+One+Nimman%2C+Chiang+Mai%2C+Thailand"}, "dalha": {"KO": "달하 달리 꽃집", "EN": "Dalha Dalee Florist", "TH": "ร้านดอกไม้ Dalha Dalee", "coords": [18.7953, 98.9694], "zone": "nimman", "cat": "core", "tag": "12/24 꽃 픽업", "meta": {"KO": "월~토 09:00~18:30 · 시리망칼라잔 51 (버짓캐처 렌터카 바로 옆!)", "EN": "Mon–Sat 09:00–18:30 · 51 Siri Mangkalajarn (next to car rental!)", "TH": "จ.–ส. 09:00–18:30 · ติดกับร้านเช่ารถ BudgetCatcher"}, "url": "https://www.google.com/maps/search/?api=1&query=Dalha+Dalee+51+Siri+Mangkalajarn+Road%2C+Chiang+Mai%2C+Thailand"}, "iris": {"KO": "아이리스 플로리스트 님만", "EN": "Iris Florist Nimman", "TH": "ร้านดอกไม้ Iris นิมมาน", "coords": [18.7985, 98.9668], "zone": "nimman", "cat": "backup", "tag": "12/24 꽃 대안", "meta": {"KO": "매일 09:00~20:00 · 님만 대로변 플라워샵", "EN": "Daily 09:00–20:00 · Florist on Nimman main road", "TH": "เปิดทุกวัน 09:00–20:00 · ร้านดอกไม้ริมถนนนิมมาน"}, "url": "https://www.google.com/maps/search/?api=1&query=Iris+Florist+Nimman%2C+Chiang+Mai%2C+Thailand"}, "shell": {"KO": "후아이깨우 셸 주유소", "EN": "Shell (Huay Kaew Rd)", "TH": "ปั๊มเชลล์ ถนนห้วยแก้ว", "coords": [18.7968, 98.9754], "zone": "nimman", "cat": "core", "tag": "12/24 풀주유", "meta": {"KO": "05:00~00:00 · 29 Huay Kaew Rd · 24일 복귀 길 풀주유 지점 1", "EN": "05:00–00:00 · 29 Huay Kaew Rd · Refuel before returning car", "TH": "05:00–00:00 · จุดเติมน้ำมันเต็มถังขากลับวันที่ 24"}, "url": "https://www.google.com/maps/search/?api=1&query=Shell+Huay+Kaew+Road+Chiang+Mai%2C+Chiang+Mai%2C+Thailand"}, "ptt_cmu": {"KO": "PTT 치앙마이대 주유소", "EN": "PTT Station: CMU", "TH": "ปั๊ม ปตท. มช. ถนนห้วยแก้ว", "coords": [18.8045, 98.9565], "zone": "suthep", "cat": "backup", "tag": "12/24 주유 대안", "meta": {"KO": "05:00~22:30 · 239/1 Huay Kaew Rd · 풀주유 대안 지점", "EN": "05:00–22:30 · Huay Kaew Rd near CMU · Refuel backup", "TH": "05:00–22:30 · จุดเติมน้ำมันสำรองใกล้ มช."}, "url": "https://www.google.com/maps/search/?api=1&query=PTT+Station+CMU+Huay+Kaew+Road%2C+Chiang+Mai%2C+Thailand"}, "why_not": {"KO": "와이낫 이탈리안 & 와인바", "EN": "Why Not? Italian & Wine Bar", "TH": "Why Not? นิมมาน ซอย 11", "coords": [18.7975, 98.9667], "zone": "nimman", "cat": "backup", "tag": "12/24 디너 비교", "meta": {"KO": "화~일 12:00~23:00 · 님만 Soi 11 (S17 도보 5~7분 가든 와인바)", "EN": "Tue–Sun 12:00–23:00 · Nimman Soi 11 garden Italian wine bar", "TH": "อ.–อา. 12:00–23:00 · ร้านอิตาเลียนและไวน์บาร์ในสวน ซอย 11"}, "url": "https://www.google.com/maps/search/?api=1&query=Why+Not+Italian+Restaurant+and+Wine+Bar+Nimman+Soi+11%2C+Chiang+Mai%2C+Thailand"}, "cnx": {"KO": "치앙마이 국제공항 (CNX)", "EN": "Chiang Mai Airport (CNX)", "TH": "สนามบินเชียงใหม่ (CNX)", "coords": [18.7668, 98.9626], "zone": "airport", "cat": "core", "tag": "12/19 도착·26 출국", "meta": {"KO": "S17에서 Grab 약 15~25분 · 국내선/국제선 한 터미널 건물 연결", "EN": "15–25 min Grab from S17 · Domestic & Int'l in connected building", "TH": "นั่ง Grab 15–25 นาทีจาก S17 · อาคารในและต่างประเทศติดกัน"}, "url": "https://www.google.com/maps/search/?api=1&query=Chiang+Mai+International+Airport%2C+Chiang+Mai%2C+Thailand"}};
+const DAYS = [{"date": "2026-12-19", "dow": {"KO": "12/19 (토)", "EN": "Sat 19 Dec", "TH": "ส. 19 ธ.ค."}, "wake": {"must": false, "KO": "S17 선체크인 확정 ✓", "EN": "S17 Early Check-in ✓", "TH": "ยืนยันนาราเช็กอินก่อน ✓"}, "title": {"KO": "각자 치앙마이 도착 · S17 호텔 합류", "EN": "Separate Arrivals · Meet at S17 Hotel", "TH": "เดินทางถึงเชียงใหม่ · เจอกันที่ S17"}, "routeRows": [{"time": "20:25 도착", "icon": "✈️", "mode": {"KO": "TG120 국내선", "EN": "TG120 Domestic", "TH": "TG120 ในประเทศ"}, "placeId": "cnx", "desc": {"KO": "나라 방콕(19:05) 출발 → 치앙마이 공항 도착", "EN": "Nara arrives at CNX from Bangkok", "TH": "นาราเดินทางถึงสนามบินเชียงใหม่"}}, {"time": "21:00경", "icon": "🚕", "mode": {"KO": "Grab ~20분", "EN": "Grab ~20m", "TH": "Grab ~20 นาที"}, "placeId": "03", "desc": {"KO": "나라 S17 호텔 단독 선체크인(확정 완료) 후 휴식", "EN": "Nara checks into S17 alone (confirmed) & rests", "TH": "นาราเช็กอินเข้าห้องพัก S17 ก่อนแล้วพักผ่อน"}}, {"time": "23:10 도착", "icon": "✈️", "mode": {"KO": "BX9029 국제선", "EN": "BX9029 Int'l", "TH": "BX9029 ระหว่างประเทศ"}, "placeId": "cnx", "desc": {"KO": "세윤 인천(19:00 KST) 출발 → 치앙마이 공항 도착", "EN": "Seyun arrives at CNX from Incheon", "TH": "เซยุนเดินทางถึงสนามบินเชียงใหม่"}}, {"time": "20일 00:30경", "icon": "🚕", "mode": {"KO": "Grab ~20분", "EN": "Grab ~20m", "TH": "Grab ~20 นาที"}, "placeId": "03", "desc": {"KO": "입국심사·수하물 수령 후 S17 호텔 합류 및 취침", "EN": "Immigration & bags → join Nara at S17 & sleep", "TH": "ผ่าน ตม. รับกระเป๋า → เข้าที่พัก S17 และเข้านอน"}}], "note": {"KO": "첫날 밤 야간 외출 없음. S17 선체크인 승인 캡처본을 두 분 휴대폰에 저장해 두세요.", "EN": "No night sightseeing. Keep the S17 confirmation screenshot on both phones.", "TH": "คืนแรกงดเที่ยวกลางคืน บันทึกภาพยืนยันจากโรงแรมไว้ในมือถือทั้งคู่"}, "cond": {"low": {"KO": "나라 입실 후 바로 취침, 세윤 00:30 합류 즉시 휴식.", "EN": "Nara sleeps right away; Seyun joins ~00:30 and rests.", "TH": "นาราเข้าห้องพักผ่อนทันที เซยุนตามมาถึงแล้วพักผ่อน"}, "base": {"KO": "나라 21:00 S17 선체크인 → 세윤 00:30 Grab 합류.", "EN": "Nara 21:00 check-in → Seyun 00:30 Grab arrival.", "TH": "นาราเช็กอิน 21:00 น. → เซยุนนั่ง Grab ตามมา 00:30 น."}, "high": {"KO": "나라가 출출하면 S17 근처 편의점·가벼운 포장 간식만.", "EN": "If Nara is hungry, grab a light snack near S17.", "TH": "ถ้านาราหิว แวะซื้อของกินเบา ๆ ใกล้โรงแรม"}}}, {"date": "2026-12-20", "dow": {"KO": "12/20 (일)", "EN": "Sun 20 Dec", "TH": "อา. 20 ธ.ค."}, "wake": {"must": false, "KO": "강제 기상 없음 (늦잠)", "EN": "No Alarm · Sleep In", "TH": "ไม่ตั้งปลุก · ตื่นสายได้"}, "title": {"KO": "늦잠, 흐언무안짜이 점심 & 선데이마켓", "EN": "Sleep In, Huen Muan Jai & Sunday Market", "TH": "ตื่นสาย กินข้าวเฮือนม่วนใจ๋ & ถนนคนเดิน"}, "routeRows": [{"time": "오전 ~11:45", "icon": "🛏️", "mode": {"KO": "S17 늦잠·출발", "EN": "Sleep in·Leave", "TH": "ตื่นสาย·ออกเดินทาง"}, "placeId": "03", "desc": {"KO": "충분히 늦잠 후 S17 호텔에서 출발 (징짜이는 26일 토요일로 이동)", "EN": "Sleep in fully at S17 (Jing Jai moved to Sat 26th)", "TH": "ตื่นสายพักผ่อนให้เต็มที่ที่ S17 (ตลาดจริงใจไปเสาร์ที่ 26)"}}, {"time": "12:00~13:30", "icon": "🚕", "mode": {"KO": "Grab ~10분", "EN": "Grab ~10m", "TH": "Grab ~10 นาที"}, "placeId": "19", "desc": {"KO": "#19 흐언무안짜이 북부 가정식 점심 (15시 브레이크타임 전)", "EN": "Northern Thai lunch at #19 Huen Muan Jai (before 15:00 break)", "TH": "มื้อเที่ยงที่ #19 เฮือนม่วนใจ๋ (ก่อนร้านพักเบรก 15:00 น.)"}}, {"time": "14:00~16:30", "icon": "🚕", "mode": {"KO": "Grab 복귀·휴식", "EN": "Hotel Rest", "TH": "พักที่โรงแรม"}, "placeId": "03", "desc": {"KO": "S17 호텔 복귀 후 오후 낮잠 및 휴식", "EN": "Return to S17 for afternoon nap & recharge", "TH": "กลับมานอนพักเอาแรงช่วงบ่ายที่ S17"}}, {"time": "17:00~20:00", "icon": "🚕", "mode": {"KO": "Grab ~20분", "EN": "Grab ~20m", "TH": "Grab ~20 นาที"}, "placeId": "05", "desc": {"KO": "#05 올드타운 선데이마켓 산책 & 야시장 저녁 (선택: #07 로띠 / #06 은우동)", "EN": "#05 Sunday Walking Street stroll & dinner (opt: #07 Roti / #06 Udon)", "TH": "เดินเล่นและกินมื้อเย็นที่ #05 ถนนคนเดินวันอาทิตย์"}}, {"time": "20:15경", "icon": "🚕", "mode": {"KO": "Grab 귀환", "EN": "Grab Back", "TH": "Grab กลับ"}, "placeId": "03", "desc": {"KO": "통제 구역 바깥에서 Grab 탑승 → S17 호텔 귀환", "EN": "Catch Grab outside market zone → return to S17", "TH": "เรียกรถนอกโซนปิดถนนกลับโรงแรม S17"}}], "note": {"KO": "앉아서 시원하게 저녁을 드시고 싶으면 타패 남쪽 #06 은우동, 대기가 짧을 때만 18:30 이후 #07 로띠 빠 데를 곁들이세요.", "EN": "For sit-down AC dining use #06 Gin Udon; add #07 Roti Pa Dae after 18:30 if queue is short.", "TH": "ถ้านั่งห้องแอร์แนะนำ #06 กินอูด้ง ส่วน #07 โรตีป้าเดแวะถ้าคิวไม่ยาว"}, "cond": {"low": {"KO": "오후 내내 푹 자고 선데이마켓 초입에서 저녁만 먹고 일찍 귀환.", "EN": "Rest all afternoon; quick dinner at market entrance and return.", "TH": "พักผ่อนช่วงบ่าย กินข้าวต้นถนนคนเดินแล้วกลับเร็ว"}, "base": {"KO": "12:00 #19 점심 → S17 낮잠 → 17:00~20:00 #05 선데이마켓.", "EN": "12:00 #19 lunch → hotel nap → 17:00–20:00 #05 Sunday Market.", "TH": "12:00 มื้อเที่ยง #19 → พักโรงแรม → 17:00–20:00 ถนนคนเดิน"}, "high": {"KO": "선데이마켓 동쪽 타패 방면으로 걸어 나오며 #07 로띠 빠 데 추가.", "EN": "Walk east toward Tha Phae and add #07 Roti Pa Dae.", "TH": "เดินทะลุไปฝั่งท่าแพ แวะซื้อ #07 โรตีป้าเดก่อนกลับ"}}}, {"date": "2026-12-21", "dow": {"KO": "12/21 (월)", "EN": "Mon 21 Dec", "TH": "จ. 21 ธ.ค."}, "wake": {"must": true, "KO": "08:15 기상 필수 (09:00 인수)", "EN": "08:15 Wake-up (09:00 Car)", "TH": "ตื่น 08:15 น. (รับรถ 09:00)"}, "title": {"KO": "렌터카 인수 & 매림 퐁양 정글코스터", "EN": "Rental Car Pickup & Mae Rim Jungle Coaster", "TH": "รับรถเช่า & เล่นโคสเตอร์แม่ริม"}, "routeRows": [{"time": "08:50→09:00", "icon": "🚶", "mode": {"KO": "도보 4분·인수", "EN": "Walk 4m·Pickup", "TH": "เดิน 4 นาที·รับรถ"}, "placeId": "budgetcatcher", "desc": {"KO": "S17에서 걸어서 버짓캐처 이동 · Mazda 2 인수 & 24일 조기반납 가능 여부 확인", "EN": "Walk from S17 to BudgetCatcher · Pick up Mazda 2 & check 24th early return", "TH": "เดินจาก S17 ไปรับรถ Mazda 2 และถามเงื่อนไขคืนรถก่อนวันที่ 24"}}, {"time": "09:20→10:15", "icon": "🚗", "mode": {"KO": "렌터카 ~55분", "EN": "Drive ~55m", "TH": "ขับรถ ~55 นาที"}, "placeId": "12", "desc": {"KO": "#12 퐁양 정글코스터 도착 · 코스터만 먼저 발권·탑승 후 11:45 A/B 선택", "EN": "Arrive #12 Pongyang · Ride coaster first, decide A/B at 11:45", "TH": "ถึง #12 โป่งแยง เล่นโคสเตอร์ก่อนแล้วเลือกแผน A/B ตอน 11:45 น."}}, {"time": "12:00~13:15", "icon": "🚗", "mode": {"KO": "차량 5분 (옵션A)", "EN": "Drive 5m (Plan A)", "TH": "ขับ 5 นาที (แผน A)"}, "placeId": "ang_doi", "desc": {"KO": "매림 점심 (Pong Yaeng Ang Doi 또는 Hi cafe & bistro)", "EN": "Mae Rim lunch (Pong Yaeng Ang Doi or Hi cafe & bistro)", "TH": "มื้อเที่ยงแม่ริม (โป่งแยงแอ่งดอย หรือ Hi cafe & bistro)"}}, {"time": "13:30~14:45", "icon": "🚗", "mode": {"KO": "차량 10분", "EN": "Drive 10m", "TH": "ขับ 10 นาที"}, "placeId": "tree_top", "desc": {"KO": "Tree Top Cafe Panglung 숲속 전망 카페", "EN": "Tree Top Cafe Panglung forest viewpoint", "TH": "แวะคาเฟ่วิวป่า Tree Top Cafe Panglung"}}, {"time": "15:45~18:15", "icon": "🚗", "mode": {"KO": "렌터카 ~50분", "EN": "Drive ~50m", "TH": "ขับกลับ ~50 นาที"}, "placeId": "03", "desc": {"KO": "S17 호텔 복귀 및 낮잠·휴식", "EN": "Return to S17 hotel & rest", "TH": "กลับถึงโรงแรม S17 พักผ่อน"}}, {"time": "18:30 (선택)", "icon": "🚗", "mode": {"KO": "차량 15분/도보", "EN": "Drive 15m/Walk", "TH": "ขับ 15 นาที/เดิน"}, "placeId": "04", "desc": {"KO": "여력 있으면 #04 라브른 차량 방문 후 S17 복귀 (피곤하면 님만 도보 식사)", "EN": "Drive to #04 LaabReun if energized, or eat within walking distance in Nimman", "TH": "ถ้ายังมีแรงขับไป #04 LaabReun หรือเดินกินใกล้นิมมาน"}}], "note": {"KO": "아래 A/B 스위치에서 B-1(짚라인)이나 B-2(몬쨈)를 누르면 지도 동선표의 경로도 실시간으로 함께 바뀝니다!", "EN": "Toggling Plan A / B1 / B2 below also updates the live route on the Route Map tab!", "TH": "เมื่อสลับแผน A / B1 / B2 ด้านล่าง เส้นทางบนแผนที่จะเปลี่ยนตามทันที"}, "cond": {"low": {"KO": "코스터 1회만 타고 바로 점심 후 카페 없이 조기 S17 복귀.", "EN": "Coaster once → quick lunch → skip café and return early to S17.", "TH": "เล่นโคสเตอร์รอบเดียว กินข้าวแล้วตรงกลับไปพักที่ S17"}, "base": {"KO": "옵션 A: 코스터 → 12:00 매림 점심 → 13:30 트리톱 카페 → 15:45 S17.", "EN": "Plan A: Coaster → 12:00 lunch → 13:30 Tree Top Cafe → 15:45 S17.", "TH": "แผน A: โคสเตอร์ → 12:00 ข้าวเที่ยง → 13:30 Tree Top → 15:45 S17"}, "high": {"KO": "11:45 판단 후 B-1(짚라인 추가, 몬쨈 제외) 또는 B-2(12시 전 종료+맑은 날 몬쨈 전망대) 택1.", "EN": "At 11:45 pick ONE: B-1 (Zipline) OR B-2 (Mon Jam if <12:00 & clear).", "TH": "ตอน 11:45 เลือกอย่างเดียว: B-1 (ซิปไลน์) หรือ B-2 (ม่อนแจ่มก่อนเที่ยงฟ้าใส)"}}, "switchId": "mae_rim"}, {"date": "2026-12-22", "dow": {"KO": "12/22 (화)", "EN": "Tue 22 Dec", "TH": "อ. 22 ธ.ค."}, "wake": {"must": false, "KO": "강제 기상 없음 (10:30 출발)", "EN": "No Alarm (Leave 10:30)", "TH": "ไม่ตั้งปลุก (ออก 10:30)"}, "title": {"KO": "반캉왓 예술가 마을 & 왓 우몽", "EN": "Baan Kang Wat Artists' Village & Wat Umong", "TH": "เดินบ้านข้างวัด & แวะวัดอุโมงค์"}, "routeRows": [{"time": "10:30 출발", "icon": "🚗", "mode": {"KO": "S17 출발", "EN": "Leave S17", "TH": "ออกจาก S17"}, "placeId": "03", "desc": {"KO": "느긋하게 기상 후 S17 호텔에서 수텝 방면 출발", "EN": "Relaxed morning departure from S17 toward Suthep", "TH": "ตื่นสบาย ๆ แล้วขับรถออกจาก S17 ไปโซนสุเทพ"}}, {"time": "11:00~13:00", "icon": "🚗", "mode": {"KO": "렌터카 ~15분", "EN": "Drive ~15m", "TH": "ขับรถ ~15 นาที"}, "placeId": "baan_kang_wat", "desc": {"KO": "반캉왓 예술가 마을 산책·공방 구경 (화~일 10:00~18:00)", "EN": "Explore Baan Kang Wat crafts & cafés (Tue–Sun 10:00–18:00)", "TH": "เดินชมงานคราฟต์และคาเฟ่ที่บ้านข้างวัด"}}, {"time": "13:00~14:15", "icon": "🚶", "mode": {"KO": "바로 옆 도보 2분", "EN": "2m Walk Next Door", "TH": "เดิน 2 นาทีข้าง ๆ"}, "placeId": "22", "desc": {"KO": "#22 아디락 피자 본점 화덕피자 점심 (#18 흐언수텝은 화요일 휴무)", "EN": "Wood-fired pizza lunch at #22 Adirak Pizza (#18 closed Tue)", "TH": "มื้อเที่ยงพิซซ่าเตาถ่านที่ #22 Adirak Pizza"}}, {"time": "14:30~15:30", "icon": "🚗", "mode": {"KO": "렌터카 ~6분", "EN": "Drive ~6m", "TH": "ขับรถ ~6 นาที"}, "placeId": "02", "desc": {"KO": "#02 왓 우몽 숲속 동굴 사원 산책", "EN": "Stroll through #02 Wat Umong forest tunnel temple", "TH": "แวะเดินชมอุโมงค์และสวนป่าที่ #02 วัดอุโมงค์"}}, {"time": "15:45~", "icon": "🚗", "mode": {"KO": "렌터카 ~15분", "EN": "Drive ~15m", "TH": "ขับกลับ ~15 นาที"}, "placeId": "03", "desc": {"KO": "S17 복귀·휴식 (컨디션 좋음 시 #13 바리스트로 또는 저녁 #25 수끼 후문점)", "EN": "Return to S17 & rest (if high energy: #13 Baristro or #25 Suki Behind CMU)", "TH": "กลับพักที่ S17 (ถ้ามีแรงแวะ #13 The Baristro หรือเย็น #25 สุกี้หลัง มช.)"}}], "note": {"KO": "총 운전 시간이 35분 남짓인 아주 여유로운 날입니다. #18 흐언수텝과 #04 라브른은 화요일 정기휴무입니다.", "EN": "Very short driving day (~35m total). Note #18 Huen Suthep & #04 LaabReun are closed Tuesdays.", "TH": "วันนี้ขับรถสั้นมากรวมราว 35 นาที ร้าน #18 และ #04 หยุดวันอังคาร"}, "cond": {"low": {"KO": "반캉왓·왓우몽 걷는 시간을 줄이고 일찍 S17 복귀해 휴식.", "EN": "Shorten walks at both spots and rest at S17.", "TH": "เดินชมทั้งสองที่แบบสั้น ๆ แล้วกลับมาพักที่ S17"}, "base": {"KO": "11:00 반캉왓 → #22 아디락 피자 → 14:30 #02 왓 우몽 → S17 복귀.", "EN": "11:00 Baan Kang Wat → #22 Adirak Pizza → 14:30 #02 Wat Umong → S17.", "TH": "11:00 บ้านข้างวัด → #22 Adirak Pizza → 14:30 #02 วัดอุโมงค์ → S17"}, "high": {"KO": "오후 #13 더 바리스트로(입장 80B 음료 차감) 추가 또는 저녁 #25 수끼 후문점 / #20 학생 야시장 택1.", "EN": "Add #13 The Baristro OR dinner at #25 Suki Behind CMU / #20 Kad Na Mor.", "TH": "แวะ #13 The Baristro เพิ่ม หรือมื้อเย็นเลือก #25 สุกี้หลัง มช. / #20 กาดหน้ามอ"}}}, {"date": "2026-12-23", "dow": {"KO": "12/23 (수)", "EN": "Wed 23 Dec", "TH": "พ. 23 ธ.ค."}, "wake": {"must": false, "KO": "10:30 여유 출발 · 겉옷 필수", "EN": "Leave 10:30 · Warm Jacket", "TH": "ออก 10:30 · พกเสื้อกันหนาว"}, "title": {"KO": "메캄퐁 산골 마을 1박", "EN": "Overnight in Mae Kampong Village", "TH": "ค้างคืนที่หมู่บ้านแม่กำปอง"}, "routeRows": [{"time": "10:30~11:00", "icon": "🚗", "mode": {"KO": "S17 출발 (1박짐)", "EN": "Leave S17 (1-night)", "TH": "ออกจาก S17"}, "placeId": "03", "desc": {"KO": "S17 객실은 그대로 두고 1박용 작은 가방과 겉옷만 챙겨 출발", "EN": "Keep S17 room; pack only a 1-night bag & warm jacket", "TH": "คงห้อง S17 ไว้ เอาไปเฉพาะกระเป๋า 1 คืนและเสื้อกันหนาว"}}, {"time": "12:15~13:20", "icon": "🚗", "mode": {"KO": "렌터카 ~75분", "EN": "Drive ~75m", "TH": "ขับรถ ~75 นาที"}, "placeId": "kangjong", "desc": {"KO": "메캄퐁 마을 도착 및 로컬 점심 식사", "EN": "Arrive Mae Kampong village & have local lunch", "TH": "ถึงหมู่บ้านแม่กำปองและกินมื้อเที่ยงในหมู่บ้าน"}}, {"time": "13:30~14:50", "icon": "🚗", "mode": {"KO": "차량/도보 5분", "EN": "5m Nearby", "TH": "ใกล้กัน 5 นาที"}, "placeId": "10", "desc": {"KO": "#10 Proudproudproud 계곡 옆 숲속 카페 휴식", "EN": "Streamside coffee break at #10 Proudproudproud", "TH": "จิบกาแฟริมลำธารที่ #10 Proudproudproud"}}, {"time": "15:00", "icon": "🏡", "mode": {"KO": "체크인·전용주차", "EN": "Check-in·Park", "TH": "เช็กอิน·จอดรถฟรี"}, "placeId": "villa_vadee", "desc": {"KO": "빌라 와디 체크인 (무료 전용 주차장 · 추가 인원 200 THB 현장 현금 지불)", "EN": "Check into Villa Vadee (free private parking · pay +200 THB on site)", "TH": "เช็กอินวิลลา วาดี (มีที่จอดรถฟรี จ่ายเพิ่ม 200 บาทหน้างาน)"}}, {"time": "17:30~19:30", "icon": "🚶", "mode": {"KO": "도보 저녁", "EN": "Walk to Dinner", "TH": "เดินไปกินมื้อเย็น"}, "placeId": "kangjong", "desc": {"KO": "17:30 전 차량 운전 완전 종료 → 도보로 마을 저녁 (Kangjong / At-Mae-Kampong)", "EN": "Finish all mountain driving by 17:30 → walkable village dinner", "TH": "งดขับรถหลัง 17:30 น. เดินไปกินมื้อเย็นในหมู่บ้าน"}}], "note": {"KO": "가파른 내리막에서는 반드시 저단 기어(엔진브레이크)를 쓰시고, 산골 밤 기온(10~15℃)에 대비해 긴팔 겉옷을 챙기세요.", "EN": "Use engine braking on steep descents and bring warm layers for 10–15°C night air.", "TH": "ทางลงเขาใช้เกียร์ต่ำช่วยเบรก และเตรียมเสื้อกันหนาวสำหรับอากาศเย็นตอนกลางคืน"}, "cond": {"low": {"KO": "점심·카페를 짧게 하고 15:00 빌라 와디 입실 후 숙소 휴식.", "EN": "Short lunch & café; check in at 15:00 and rest.", "TH": "แวะสั้น ๆ แล้วเช็กอิน 15:00 น. พักผ่อนในที่พัก"}, "base": {"KO": "12:15 마을 점심 → 13:30 #10 카페 → 15:00 빌라 와디 → 도보 저녁.", "EN": "12:15 lunch → 13:30 #10 café → 15:00 Villa Vadee → walkable dinner.", "TH": "12:15 ข้าวเที่ยง → 13:30 คาเฟ่ #10 → 15:00 วิลลา วาดี → มื้อเย็น"}, "high": {"KO": "체크인 후 일몰 전 메캄퐁 마을 골목길 도보 산책.", "EN": "Stroll village lanes on foot before dusk.", "TH": "เดินเล่นถ่ายรูปในหมู่บ้านก่อนมืด"}}}, {"date": "2026-12-24", "dow": {"KO": "12/24 (목) 🎄 Eve", "EN": "Thu 24 Dec 🎄 Eve", "TH": "พฤ. 24 ธ.ค. 🎄 อีฟ"}, "wake": {"must": false, "KO": "11:00 퇴실 · 디너 19:00", "EN": "Out 11:00 · Dinner 19:00", "TH": "ออก 11:00 · ดินเนอร์ 19:00"}, "title": {"KO": "시내 복귀, 케이크·풀주유 & 크리스마스이브 디너", "EN": "Return to City, Cake/Refuel & Christmas Eve Dinner", "TH": "กลับเข้าเมือง รับเค้ก·เติมน้ำมัน & มื้อค่ำคริสต์มาสอีฟ"}, "routeRows": [{"time": "10:30~11:00", "icon": "🚗", "mode": {"KO": "체크아웃·하산", "EN": "Check-out", "TH": "เช็กเอาต์·ลงเขา"}, "placeId": "villa_vadee", "desc": {"KO": "빌라 와디 체크아웃 후 시내 방면 저속 하산 (~65분)", "EN": "Check out of Villa Vadee & drive back toward city (~65m)", "TH": "เช็กเอาต์จากวิลลา วาดี ขับลงเขากลับเข้าเมือง"}}, {"time": "12:15~12:45", "icon": "🎂", "mode": {"KO": "복귀 길 경유", "EN": "Way-back Stop", "TH": "แวะรับระหว่างทาง"}, "placeId": "24", "desc": {"KO": "핑강 동쪽 길목 #24 케이크 반 삐얌숙 픽업 (생략 시 님만 Saruda 쁘띠케이크)", "EN": "Pick up pre-ordered cake at #24 Baan Piemsuk (or Saruda in Nimman)", "TH": "แวะรับเค้กที่ #24 บ้านเปี่ยมสุข (หรือซื้อที่ Saruda ในนิมมาน)"}}, {"time": "13:05~13:20", "icon": "⛽", "mode": {"KO": "풀주유 완료", "EN": "Full Tank", "TH": "เติมน้ำมันเต็มถัง"}, "placeId": "shell", "desc": {"KO": "Huay Kaew 대로 Shell(또는 PTT CMU) 가득 주유 및 영수증 보관", "EN": "Fill full tank at Shell Huay Kaew (or PTT CMU) & keep receipt", "TH": "เติมน้ำมันเต็มถังที่ปั๊มเชลล์ถนนห้วยแก้วและเก็บใบเสร็จ"}}, {"time": "13:30~16:00", "icon": "🏨", "mode": {"KO": "S17·반납 A/B", "EN": "S17·Return A/B", "TH": "S17·คืนรถ A/B"}, "placeId": "03", "desc": {"KO": "S17 케이크 냉장 → (권장 B) 15~16시 버짓캐처 조기 반납 & 옆 Dalha Dalee 꽃 픽업", "EN": "Chill cake at S17 → (Plan B) 15–16h early car return & Dalha Dalee flowers", "TH": "แช่เค้กที่ S17 → (แนะนำ B) 15–16 น. คืนรถ & รับดอกไม้ร้าน Dalha Dalee"}}, {"time": "18:35→19:00", "icon": "🚕", "mode": {"KO": "Grab ~8분", "EN": "Grab ~8m", "TH": "Grab ~8 นาที"}, "placeId": "syn", "desc": {"KO": "SYN Boutique Hotel (Savour) 19:00 크리스마스이브 디너 (나라 상의용 디너 가이드 참고)", "EN": "19:00 Eve Dinner at SYN Boutique Hotel (see Dinner Guide for 6 options)", "TH": "19:00 น. ดินเนอร์คริสต์มาสอีฟที่ SYN Boutique Hotel"}}, {"time": "21:10~", "icon": "🚕", "mode": {"KO": "Grab 복귀", "EN": "Grab Back", "TH": "Grab กลับ"}, "placeId": "03", "desc": {"KO": "S17 호텔 복귀 후 케이크·꽃다발 서프라이즈 (#15 도넛은 목요일 휴무)", "EN": "Return to S17 for cake & flower surprise", "TH": "กลับห้อง S17 ฉลองเค้กและช่อดอกไม้"}}], "note": {"KO": "SYN 디너(와인 1병 포함) 확정 시 24일 오후 조기 반납(옵션 B)을 선택하면 음주 부담 없이 25일 아침 둘 다 늦잠을 잘 수 있습니다.", "EN": "With SYN's bottle of wine, choosing early car return (Plan B) lets you enjoy the evening freely and sleep in on Christmas morning.", "TH": "หากทานที่ SYN ซึ่งมีไวน์ 1 ขวด แนะนำคืนรถบ่ายวันที่ 24 (แผน B) จะได้ตื่นสายทั้งคู่ในวันคริสต์มาส"}, "cond": {"low": {"KO": "복귀·주유 후 오후 내내 객실에서 푹 쉬고 19:00 디너만 외출.", "EN": "Rest all afternoon at S17 and head out only for 19:00 dinner.", "TH": "พักในห้องตลอดบ่าย ออกไปเฉพาะมื้อค่ำ 19:00 น."}, "base": {"KO": "케이크·풀주유 → 반납 B & 꽃 픽업 → 휴식 → 19:00 SYN 디너 → 객실 파티.", "EN": "Cake & refuel → Plan B return & flowers → rest → 19:00 SYN → room party.", "TH": "เค้ก·เติมน้ำมัน → คืนรถ B + ดอกไม้ → พัก → 19:00 SYN → ฉลองที่ห้อง"}, "high": {"KO": "디너 후 원님만 크리스마스 조명 산책을 잠깐 즐긴 뒤 S17 복귀.", "EN": "Stroll through One Nimman's Christmas lights after dinner.", "TH": "หลังมื้อค่ำแวะเดินดูไฟคริสต์มาสที่วันนิมมานก่อนกลับ"}}, "switchId": "car_return"}, {"date": "2026-12-25", "dow": {"KO": "12/25 (금) 🎅 Xmas", "EN": "Fri 25 Dec 🎅 Xmas", "TH": "ศ. 25 ธ.ค. 🎅 คริสต์มาส"}, "wake": {"must": false, "KO": "B: 둘 다 늦잠 / A: 세윤만 08:30", "EN": "B: Sleep In / A: Seyun 08:30", "TH": "B: ตื่นสาย / A: เซยุน 08:30"}, "title": {"KO": "크리스마스 님만 산책 & 카우써이·도넛", "EN": "Christmas Day Nimman Stroll & Local Favorites", "TH": "เดินเล่นคริสต์มาสในนิมมาน & ข้าวซอย·โดนัท"}, "routeRows": [{"time": "오전 (~11:15)", "icon": "🛏️", "mode": {"KO": "늦잠·휴식", "EN": "Sleep in", "TH": "ตื่นสาย·พักผ่อน"}, "placeId": "03", "desc": {"KO": "전날 B 조기 반납 시 알람 없이 늦잠 (A 선택 시에만 세윤 08:30 반납 후 재수면)", "EN": "Sleep in under Plan B (under Plan A, Seyun returns car at 09:00 & naps)", "TH": "ตื่นสายได้ถ้าคืนรถตั้งแต่เมื่อวาน (ถ้าเลือก A เซยุนไปคืนรถ 09:00 น.)"}}, {"time": "11:30~12:30", "icon": "🚕", "mode": {"KO": "Grab ~8분", "EN": "Grab ~8m", "TH": "Grab ~8 นาที"}, "placeId": "16", "desc": {"KO": "#16 카우써이 매싸이 점심 (현금 결제 필수 · 태국 평일 정상 영업)", "EN": "Cash lunch at #16 Khao Soi Mae Sai (normal Friday opening)", "TH": "มื้อเที่ยง #16 ข้าวซอยแม่สาย (เตรียมเงินสด)"}}, {"time": "12:40~13:20", "icon": "🚶", "mode": {"KO": "도보/Grab 5분", "EN": "Walk/Grab 5m", "TH": "เดิน/Grab 5 นาที"}, "placeId": "15", "desc": {"KO": "#15 플립스 앤 플립스 수제 도넛 디저트", "EN": "Artisan donut dessert at #15 Flips & Flips", "TH": "ของหวาน #15 โดนัท Flips & Flips"}}, {"time": "13:30~17:00", "icon": "🚶", "mode": {"KO": "님만 도보 산책", "EN": "Nimman Walk", "TH": "เดินเล่นนิมมาน"}, "placeId": "21", "desc": {"KO": "#21 원님만 · 맞은편 #01 플레이웍스 기념품 쇼핑 · 커플 마사지", "EN": "#21 One Nimman, #01 PLAYWORKS souvenir shop & couple massage", "TH": "เดิน #21 วันนิมมาน · #01 PLAYWORKS · นวดผ่อนคลาย"}}, {"time": "17:30~19:30", "icon": "🚕", "mode": {"KO": "Grab ~8분", "EN": "Grab ~8m", "TH": "Grab ~8 นาที"}, "placeId": "19", "desc": {"KO": "17:30 이후 #19 흐언무안짜이 저녁 (또는 18:00 #08 크렁 매카 운하 산책) → S17", "EN": "Dinner at #19 Huen Muan Jai after 17:30 (or 18:00 #08 Khlong Mae Kha) → S17", "TH": "มื้อเย็น #19 เฮือนม่วนใจ๋หลัง 17:30 น. (หรือเดิน #08 คลองแม่ข่า) → S17"}}], "note": {"KO": "크리스마스는 태국 공휴일이 아닌 일반 금요일입니다. #19 흐언무안짜이는 15:00~17:00 브레이크타임을 피해 17:30 이후 방문하세요.", "EN": "25 Dec is a regular working Friday in Thailand. Visit #19 after its 15:00–17:00 break.", "TH": "25 ธ.ค. เป็นวันทำงานปกติ ร้าน #19 พักเบรก 15:00–17:00 น. ให้ไปหลัง 17:30 น."}, "cond": {"low": {"KO": "#16 점심 후 숙소 근처 커플 마사지와 객실 휴식 중심.", "EN": "#16 lunch, nearby couple massage and hotel rest.", "TH": "กินมื้อเที่ยง #16 แล้วนวดพักผ่อนใกล้โรงแรม"}, "base": {"KO": "11:30 #16+#15 → 오후 #21 원님만·#01 플레이웍스·마사지 → 17:30 #19 저녁.", "EN": "11:30 #16+#15 → #21+#01+massage → 17:30 #19 dinner.", "TH": "11:30 #16+#15 → วันนิมมาน+PLAYWORKS+นวด → 17:30 มื้อเย็น #19"}, "high": {"KO": "일몰 무렵(18:00) Grab으로 #08 크렁 매카 조명 운하 산책 추가.", "EN": "Add a sunset Grab trip at 18:00 to #08 Khlong Mae Kha canal.", "TH": "นั่ง Grab ตอน 18:00 น. ไปเดินชมไฟ #08 คลองแม่ข่า"}}}, {"date": "2026-12-26", "dow": {"KO": "12/26 (토)", "EN": "Sat 26 Dec", "TH": "ส. 26 ธ.ค."}, "wake": {"must": true, "KO": "08:40 기상 · 18:30 공항 출발", "EN": "08:40 Wake · 18:30 to CNX", "TH": "ตื่น 08:40 · ไปสนามบิน 18:30"}, "title": {"KO": "징짜이 주말마켓, 올드타운 국수·커피 & 공항 동행", "EN": "Jing Jai Market, Old Town Noodles/Coffee & Airport", "TH": "ตลาดจริงใจ ก๋วยเตี๋ยว·กาแฟในคูเมือง & ไปสนามบิน"}, "routeRows": [{"time": "09:05→09:30", "icon": "🚕", "mode": {"KO": "Grab ~20분", "EN": "Grab ~20m", "TH": "Grab ~20 นาที"}, "placeId": "27", "desc": {"KO": "S17 출발 → #27 징짜이 주말 파머스마켓 관람 (~11:20, 11:10 배차 확인)", "EN": "S17 → #27 Jing Jai Weekend Farmers Market (check Grab at 11:10)", "TH": "ออกจาก S17 ไปเดิน #27 ตลาดจริงใจ (เช็กเวลารถ 11:10 น.)"}}, {"time": "11:45~12:35", "icon": "🚕", "mode": {"KO": "Grab ~15분", "EN": "Grab ~15m", "TH": "Grab ~15 นาที"}, "placeId": "14", "desc": {"KO": "12:00 전 #14 푸카오파이 우돔폰 누들 점심 (품절 시 #06 은우동)", "EN": "Arrive before noon at #14 Phu Khao Fai Noodle (backup: #06 Gin Udon)", "TH": "ไปถึง #14 ก๋วยเตี๋ยวภูเขาไฟก่อนเที่ยง (สำรอง #06 กินอูด้ง)"}}, {"time": "12:40~13:20", "icon": "🚶", "mode": {"KO": "도보 1분 (옆집)", "EN": "1-min Walk", "TH": "เดิน 1 นาที"}, "placeId": "09", "desc": {"KO": "바로 옆 #09 GRAPH Cafe 올드타운 본점 시그니처 커피", "EN": "Coffee right next door at #09 GRAPH Cafe original branch", "TH": "ดื่มกาแฟร้านติดกัน #09 GRAPH Cafe สาขาแรก"}}, {"time": "13:40~18:30", "icon": "🏨", "mode": {"KO": "S17 객실 유지", "EN": "Keep S17 Room", "TH": "พักในห้อง S17"}, "placeId": "03", "desc": {"KO": "27일까지 예약된 S17 객실에서 샤워·짐 정리·낮잠 + 이른 저녁", "EN": "Shower, pack & rest in S17 room (booked till 27th) + light early bite", "TH": "อาบน้ำเก็บกระเป๋าพักผ่อนในห้อง S17 + มื้อเย็นเบา ๆ"}}, {"time": "18:30→21:10", "icon": "🚕", "mode": {"KO": "Grab ~20분", "EN": "Grab ~20m", "TH": "Grab ~20 นาที"}, "placeId": "cnx", "desc": {"KO": "키 반납 후 공항 동행 → 20:00 나라 배웅(TG121 21:10) → 세윤 터미널 대기 후 21:10 수속", "EN": "Leave together for CNX → Nara TG121 21:10 → Seyun BX9030 counter opens 21:10", "TH": "คืนกุญแจไปสนามบินด้วยกัน → ส่งนารา TG121 21:10 → เซยุนเช็กอิน 21:10"}}], "note": {"KO": "S17이 27일까지 예약되어 있으므로 12시 체크아웃 압박 없이 저녁 18:30까지 방을 편하게 쓰다 공항으로 바로 이동합니다.", "EN": "Because S17 is booked through the 27th, use the room comfortably until 18:30 with no noon check-out rush.", "TH": "ห้อง S17 จองไว้ถึงวันที่ 27 จึงพักอาบน้ำในห้องได้ยาวถึง 18:30 น. ไม่ต้องรีบเช็กเอาต์เที่ยง"}, "cond": {"low": {"KO": "징짜이 핵심 구역만 짧게 보고 커피 테이크아웃 후 오후 내내 객실 휴식.", "EN": "Short market visit & coffee takeout, then rest in S17 all afternoon.", "TH": "เดินตลาดจริงใจสั้น ๆ ซื้อกาแฟกลับไปพักในห้องยาวถึงเย็น"}, "base": {"KO": "09:30 #27 징짜이 → 정오 전 #14+#09 → S17 객실 휴식 → 18:30 공항.", "EN": "09:30 #27 → <12:00 #14+#09 → S17 room rest → 18:30 CNX.", "TH": "09:30 #27 → ก่อนเที่ยง #14+#09 → พักห้อง S17 → 18:30 สนามบิน"}, "high": {"KO": "오후 휴식 중 님만 도보권 마지막 기념품 쇼핑 추가 (18:30 공항 출발 고정).", "EN": "Add light last-minute Nimman shopping in the afternoon (keep 18:30 departure).", "TH": "แวะซื้อของฝากแถวนิมมานช่วงบ่าย แต่ยังออก 18:30 น. ตามเดิม"}}}, {"date": "2026-12-27", "dow": {"KO": "12/27 (일)", "EN": "Sun 27 Dec", "TH": "อา. 27 ธ.ค."}, "wake": {"must": false, "KO": "00:10 출발 · 07:10 인천(KST)", "EN": "00:10 CNX → 07:10 ICN", "TH": "ออก 00:10 → ถึงอินชอน 07:10"}, "title": {"KO": "세윤 인천국제공항 도착 · 여행 종료", "EN": "Seyun Arrives at Incheon · Trip Complete", "TH": "เซยุนเดินทางถึงอินชอน · จบทริป"}, "routeRows": [{"time": "00:10→07:10", "icon": "✈️", "mode": {"KO": "BX9030 약 5시간", "EN": "BX9030 ~5h Flight", "TH": "BX9030 บิน ~5 ชม."}, "placeId": "cnx", "desc": {"KO": "치앙마이(00:10 ICT) 출발 → 인천국제공항(07:10 KST) 도착", "EN": "Depart Chiang Mai (00:10 ICT) → land at Incheon (07:10 KST)", "TH": "ออกจากเชียงใหม่ 00:10 น. → ถึงอินชอน 07:10 น. (เวลาเกาหลี)"}}], "note": {"KO": "공항 이동과 탑승 수속은 전날인 26일 밤에 모두 이루어집니다.", "EN": "Airport transfer and check-in happen on the evening of 26 Dec.", "TH": "เดินทางไปสนามบินและเช็กอินตั้งแต่คืนวันที่ 26 ธ.ค."}, "cond": {"low": {"KO": "기내 숙면 후 귀가.", "EN": "Sleep on the plane and head home.", "TH": "นอนพักบนเครื่องแล้วเดินทางกลับบ้าน"}, "base": {"KO": "00:10 치앙마이 출발 → 07:10 인천 도착(KST).", "EN": "00:10 depart CNX → 07:10 arrive ICN (KST).", "TH": "00:10 ออกเชียงใหม่ → 07:10 ถึงอินชอน"}, "high": {"KO": "인천 도착 후 따뜻한 아침 식사 후 귀가.", "EN": "Have a warm breakfast after landing in Incheon.", "TH": "แวะกินมื้อเช้าอุ่น ๆ หลังถึงอินชอน"}}}];
+const SWITCHES = {"mae_rim": {"prompt": {"KO": "11:45~12:00 코스터 탑승 직후 컨디션·날씨·대기줄을 보고 선택 (지도 경로도 함께 변경됨)", "EN": "At 11:45–12:00 after the coaster, choose based on energy, weather & queues (updates Route Map)", "TH": "เวลา 11:45–12:00 น. หลังเล่นโคสเตอร์ เลือกแผนตามแรงและอากาศ (เส้นทางบนแผนที่จะเปลี่ยนตาม)"}, "options": [{"id": "A", "mapRoute": ["03", "budgetcatcher", "12", "ang_doi", "tree_top", "03", "04", "03"], "placeIds": ["12", "ang_doi", "hi_cafe", "tree_top", "04"], "summary": {"KO": "옵션 A (추천 기본): 코스터만 탑승 → 12:00 매림 점심(Pong Yaeng Ang Doi / Hi cafe) → 13:30 Tree Top Cafe → 15:45 S17 복귀·휴식 → 저녁 #04 라브른(피곤 시 님만 도보).", "EN": "Option A (Default): Coaster only → 12:00 Mae Rim lunch → 13:30 Tree Top Cafe → 15:45 S17 rest → dinner at #04 LaabReun or Nimman.", "TH": "แผน A (แนะนำ): โคสเตอร์อย่างเดียว → 12:00 ข้าวเที่ยงแม่ริม → 13:30 Tree Top Cafe → 15:45 พัก S17 → เย็น #04 LaabReun หรือนิมมาน"}}, {"id": "B1", "mapRoute": ["03", "budgetcatcher", "12", "hi_cafe", "03"], "placeIds": ["12", "hi_cafe", "03"], "summary": {"KO": "옵션 B-1 (짚라인 추가): 컨디션 최상 & 대기 짧을 때 현장에서 짚라인 추가(몬쨈 제외) → 늦은 점심 후 카페 생략·S17 복귀 → 저녁은 운전 없이 님만 도보권 고정.", "EN": "Option B-1 (Add Zipline): Add zipline if energized & short queue (skip Mon Jam) → late lunch, skip café, return to S17 → walk to dinner in Nimman.", "TH": "แผน B-1 (เพิ่มซิปไลน์): เพิ่มซิปไลน์ถ้าคิวสั้น (งดม่อนแจ่ม) → กินมื้อเที่ยงสายแล้วตรงกลับ S17 → มื้อเย็นเดินกินในนิมมาน"}}, {"id": "B2", "mapRoute": ["03", "budgetcatcher", "12", "mon_jam", "03"], "placeIds": ["12", "mon_jam", "03"], "summary": {"KO": "옵션 B-2 (몬쨈 전망대): 12:00 전 코스터 종료 + 맑은 날씨일 때만 몬쨈 정상 이동(짚라인 생략) → 전망대 점심·커피 후 S17 복귀 (14:30 이후 몬쨈 진입 금지).", "EN": "Option B-2 (Mon Jam): Only if coaster finishes <12:00 & clear sky → lunch & views at Mon Jam, then return to S17 (no entry at/after 14:30).", "TH": "แผน B-2 (ขึ้นม่อนแจ่ม): เฉพาะเสร็จก่อนเที่ยงและฟ้าใส → กินข้าวชมวิวบนม่อนแจ่มแล้วกลับ S17 (ห้ามขึ้นหลัง 14:30 น.)"}}]}, "car_return": {"prompt": {"KO": "21일 인수 시 확인한 조건과 24일 복귀 컨디션에 따라 선택 (SYN 와인 1병 포함 시 B 강력 추천)", "EN": "Choose based on 21st pickup check (Plan B strongly recommended with SYN's bottle of wine)", "TH": "เลือกแผนคืนรถ (แนะนำแผน B เพื่อให้ดื่มไวน์มื้อค่ำที่ SYN ได้เต็มที่และตื่นสายวันคริสต์มาส)"}, "options": [{"id": "B", "mapRoute": ["villa_vadee", "24", "shell", "03", "budgetcatcher", "dalha", "03", "syn", "03"], "placeIds": ["budgetcatcher", "dalha", "03", "syn"], "summary": {"KO": "옵션 B (24일 오후 조기 반납 · 추천): 13:30 S17에 나라·케이크 먼저 하차 → 15:00~16:00 세윤 단독 반납 & 보증금 5,000B 회수 + 바로 옆 Dalha Dalee 꽃다발 픽업 → 저녁 와인 자유 & 25일 아침 둘 다 늦잠!", "EN": "Option B (Early Return 24th · Recommended): Drop Nara & cake at 13:30 → Seyun returns car 15–16h, gets 5,000B back + picks up flowers next door at Dalha Dalee → enjoy wine freely & both sleep in 25th!", "TH": "แผน B (คืนรถบ่ายวันที่ 24 · แนะนำ): 13:30 ส่งนารากับเค้กที่ S17 → 15–16 น. เซยุนคืนรถรับมัดจำ 5,000 บ. + รับดอกไม้ร้าน Dalha Dalee ข้าง ๆ → ดื่มไวน์สบายใจและตื่นสายทั้งคู่วันที่ 25!"}}, {"id": "A", "mapRoute": ["villa_vadee", "24", "shell", "03", "iris", "03", "syn", "03"], "placeIds": ["03", "iris", "budgetcatcher"], "summary": {"KO": "옵션 A (25일 09:00 정시 반납): 24일 14:00 이후 S17 주차 고정(저녁 음주량 반드시 조절) → 25일 08:30 세윤만 기상해 09:00 반납·보증금 회수 후 도보 4분 복귀·재수면.", "EN": "Option A (25th 09:00 Return): Park at S17 from 14:00 on 24th (keep wine light) → 25th 08:30 only Seyun returns car at 09:00 & walks 4m back to sleep.", "TH": "แผน A (คืนเช้าวันที่ 25 เวลา 09:00 น.): จอดรถไว้ที่ S17 ตั้งแต่บ่ายวันที่ 24 (ดื่มไวน์น้อย ๆ) → เช้าวันที่ 25 เซยุนตื่นคนเดียวไปคืนรถแล้วเดิน 4 นาทีกลับมานอนต่อ"}}]}};
+
+const UI = {
+  KO: {
+    title: "세윤과 나라의 치앙마이 일정표 & 지도 동선",
+    sub: "2026.12.19(토) – 12.27(일) · 일정표 + 치앙마이 지도 동선 애니메이션",
+    nav: ["일정표", "지도 동선표", "장소·지도"],
+    allDays: "전체 9일",
+    viewRouteBtn: "🗺️ 이 날 지도 동선 보기",
+    cols: ["시각·이동", "동선 및 핵심 내용"],
+    condLabels: { low: "😴 저조", base: "😊 기본", high: "⚡ 좋음" },
+    switchBadge: "현장 A/B 선택",
+    play: "▶ 동선 이동 재생",
+    pause: "⏸ 일시정지",
+    dlImg: "🖼️ 동선 이미지 저장",
+    modeIllust: "🎨 치앙마이 지형 동선도 (오프라인 지원)",
+    modeReal: "🌐 실제 도로 지도 (온라인 확대/축소)",
+    placesHeading: "저장 장소 27개 & 신규 거점 (44곳)",
+    searchPh: "장소 이름·영업시간·#번호 검색 (예: 14, 카우써이, 화요일)",
+    filters: { all: "전체(44)", core: "핵심·기본", backup: "선택·예비", saved: "저장 27개", extra: "신규 보강" },
+    openMap: "구글맵"
+  },
+  EN: {
+    title: "Seyun & Nara Chiang Mai Schedule & Route Map",
+    sub: "19–27 Dec 2026 · Daily Schedule + Animated Chiang Mai Route Map",
+    nav: ["Schedule", "Route Map", "Places"],
+    allDays: "All 9 Days",
+    viewRouteBtn: "🗺️ View Route Map",
+    cols: ["Time·Mode", "Route & Details"],
+    condLabels: { low: "😴 Low", base: "😊 Base", high: "⚡ High" },
+    switchBadge: "On-site A/B Switch",
+    play: "▶ Play Route",
+    pause: "⏸ Pause",
+    dlImg: "🖼️ Save Route PNG",
+    modeIllust: "🎨 Chiang Mai Illustrated Route Map",
+    modeReal: "🌐 Interactive Street Map (Online)",
+    placesHeading: "27 Saved Places & Added Pins (44)",
+    searchPh: "Search place name, hours or #ID...",
+    filters: { all: "All (44)", core: "Core Plan", backup: "Optional/Backup", saved: "Saved 27", extra: "Added Spots" },
+    openMap: "Maps"
+  },
+  TH: {
+    title: "ตารางทริปเชียงใหม่ & แผนที่เส้นทาง",
+    sub: "19–27 ธ.ค. 2026 · ตารางทริป + แผนภาพเส้นทางเคลื่อนไหว",
+    nav: ["ตารางทริป", "แผนที่เส้นทาง", "สถานที่"],
+    allDays: "ทั้งหมด 9 วัน",
+    viewRouteBtn: "🗺️ ดูเส้นทางบนแผนที่",
+    cols: ["เวลา·เดินทาง", "เส้นทางและรายละเอียด"],
+    condLabels: { low: "😴 เบา ๆ", base: "😊 หลัก", high: "⚡ เต็มที่" },
+    switchBadge: "เลือกแผน A/B",
+    play: "▶ เล่นเส้นทาง",
+    pause: "⏸ หยุดชั่วคราว",
+    dlImg: "🖼️ บันทึกรูปเส้นทาง",
+    modeIllust: "🎨 แผนภาพเส้นทางเชียงใหม่ (ใช้ได้แม้ไม่มีเน็ต)",
+    modeReal: "🌐 แผนที่ถนนจริง (ออนไลน์)",
+    placesHeading: "27 สถานที่ที่บันทึก & จุดเสริม (44 แห่ง)",
+    searchPh: "ค้นหาสถานที่ หรือ #หมายเลข...",
+    filters: { all: "ทั้งหมด (44)", core: "แผนหลัก", backup: "สำรอง", saved: "บันทึก 27", extra: "จุดเสริม" },
+    openMap: "แผนที่"
+  }
+};
+
+let state = {
+  lang: localStorage.getItem("cm26_v4_lang") || "KO",
+  tab: "schedule",
+  schedDayFilter: "ALL",
+  mapDay: "2026-12-20",
+  mapMode: "illust",
+  placeFilter: "all",
+  search: "",
+  condByDay: {},
+  swSelection: { mae_rim: "A", car_return: "B" },
+  activeStepIdx: 0
+};
+
+let mapInstance = null, routeLayerGroup = null, leafletMover = null, animTimer = null;
+
+function esc(s) {
+  return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function chipHTML(pid) {
+  const p = PLACES[pid];
+  if (!p) return "";
+  const pre = /^\d+$/.test(pid) ? `#${pid} ` : "";
+  return `<a class="map-chip" href="${p.url}" target="_blank" rel="noopener">📍 ${pre}${p[state.lang]}</a>`;
+}
+
+// ==============================================================================
+// TAB 1: 일정표 렌더링
+// ==============================================================================
+function renderSchedule() {
+  const L = state.lang, ui = UI[L];
+  const strip = document.getElementById("schedDayStrip");
+  let sHTML = `<button class="day-chip ${state.schedDayFilter === 'ALL' ? 'active' : ''}" onclick="filterSchedDay('ALL')">${ui.allDays}<span>12/19–27</span></button>`;
+  DAYS.forEach(d => {
+    const sd = d.date.slice(5).replace("-", "/");
+    sHTML += `<button class="day-chip ${state.schedDayFilter === d.date ? 'active' : ''}" onclick="filterSchedDay('${d.date}')">${sd}<span>${d.dow[L].split(" ")[0]}</span></button>`;
+  });
+  strip.innerHTML = sHTML;
+
+  const visible = state.schedDayFilter === "ALL" ? DAYS : DAYS.filter(d => d.date === state.schedDayFilter);
+  document.getElementById("daysContainer").innerHTML = visible.map(d => {
+    const cm = state.condByDay[d.date] || "base";
+    let swHTML = "";
+    if (d.switchId && SWITCHES[d.switchId]) {
+      const sw = SWITCHES[d.switchId];
+      const actId = state.swSelection[d.switchId];
+      const actOpt = sw.options.find(o => o.id === actId) || sw.options[0];
+      swHTML = `
+        <div class="switch-card">
+          <span class="switch-tag">🔀 ${ui.switchBadge}</span>
+          <div class="switch-prompt">${sw.prompt[L]}</div>
+          <div class="switch-btns">
+            ${sw.options.map(o => `<button class="sw-btn ${o.id === actId ? 'active' : ''}" onclick="selSw('${d.switchId}','${o.id}')">Option ${o.id}</button>`).join("")}
+          </div>
+          <div class="sw-summary">
+            <div>${actOpt.summary[L]}</div>
+            <div class="place-chips">${[...new Set(actOpt.placeIds)].map(chipHTML).join("")}</div>
+          </div>
+        </div>
+      `;
+    }
+    return `
+      <article class="card">
+        <div class="day-header">
+          <span class="day-badge">${d.dow[L]}</span>
+          <span class="wake-badge ${d.wake.must ? 'must' : ''}">${d.wake[L]}</span>
+        </div>
+        <div class="day-title-row">
+          <h3 class="day-title">${d.title[L]}</h3>
+          <button class="jump-map-btn" onclick="openRouteForDay('${d.date}')">${ui.viewRouteBtn}</button>
+        </div>
+        <table class="route-table">
+          <thead><tr><th>${ui.cols[0]}</th><th>${ui.cols[1]}</th></tr></thead>
+          <tbody>
+            ${d.routeRows.map(r => {
+              const p = PLACES[r.placeId];
+              const pLink = p ? `<div style="margin-top:4px;"><a class="rt-link" href="${p.url}" target="_blank" rel="noopener">📍 ${/^\d+$/.test(r.placeId) ? '#' + r.placeId + ' ' : ''}${p[L]} ↗</a></div>` : "";
+              return `<tr>
+                <td class="rt-time">${r.icon || ''} ${r.time}<br><span class="rt-mode">${r.mode[L]}</span></td>
+                <td>${r.desc[L]}${pLink}</td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+        <p class="note-text">${d.note[L]}</p>
+        <div class="cond-tabs">
+          ${["low", "base", "high"].map(k => `<button class="cond-tab ${cm === k ? 'active' : ''}" onclick="setCond('${d.date}','${k}')">${ui.condLabels[k]}</button>`).join("")}
+        </div>
+        <div class="cond-panel">${d.cond[cm][L]}</div>
+        ${swHTML}
+      </article>
+    `;
+  }).join("");
+}
+
+window.filterSchedDay = dt => { state.schedDayFilter = dt; renderSchedule(); };
+window.setCond = (d, m) => { state.condByDay[d] = m; renderSchedule(); };
+window.selSw = (s, o) => {
+  state.swSelection[s] = o;
+  state.activeStepIdx = 0;
+  renderSchedule();
+  if (state.tab === "routemap") renderRouteMapTab();
+};
+window.openRouteForDay = dt => {
+  state.mapDay = dt;
+  state.activeStepIdx = 0;
+  setTab("routemap");
+};
+
+// ==============================================================================
+// TAB 2: 치앙마이 지도 동선표 (오프라인 지형 동선 이미지 SVG + 온라인 Leaflet)
+// ==============================================================================
+function getActiveDaySteps(dayObj) {
+  const L = state.lang;
+  // 스위치 옵션이 선택된 날(12/21, 12/24)은 선택된 옵션의 경로를 반영
+  if (dayObj.switchId && SWITCHES[dayObj.switchId]) {
+    const sw = SWITCHES[dayObj.switchId];
+    const actId = state.swSelection[dayObj.switchId];
+    const opt = sw.options.find(o => o.id === actId);
+    if (opt && opt.mapRoute) {
+      return opt.mapRoute.map((pid, idx) => {
+        const p = PLACES[pid];
+        const matchingRow = dayObj.routeRows.find(r => r.placeId === pid);
+        return {
+          idx,
+          placeId: pid,
+          coords: p.coords,
+          name: p[L],
+          icon: matchingRow ? matchingRow.icon : "📍",
+          time: matchingRow ? matchingRow.time : `Step ${idx + 1}`,
+          mode: matchingRow ? matchingRow.mode[L] : `Option ${actId}`,
+          desc: matchingRow ? matchingRow.desc[L] : p.meta[L]
+        };
+      });
+    }
+  }
+  return dayObj.routeRows.map((r, idx) => {
+    const p = PLACES[r.placeId];
+    return {
+      idx,
+      placeId: r.placeId,
+      coords: p ? p.coords : [18.7955, 98.9669],
+      name: p ? p[L] : r.time,
+      icon: r.icon || "📍",
+      time: r.time,
+      mode: r.mode[L],
+      desc: r.desc[L]
+    };
+  });
+}
+
+// 위경도를 치앙마이 지형 SVG(680x420) 좌표로 투영 (시내 확대 모드 vs 광역 외곽 모드 자동 판별)
+function buildIllustratedMapSVG(dayObj, steps, activeIdx) {
+  const L = state.lang;
+  const W = 680, H = 420;
+  // 매림(북서)이나 메캄퐁(동쪽 산악)이 포함되면 광역 스케일, 아니면 치앙마이 도심 확대 스케일
+  const hasOutskirt = steps.some(s => s.coords[1] < 98.90 || s.coords[1] > 99.10 || s.coords[0] > 18.84);
+
+  let minLat, maxLat, minLng, maxLng;
+  if (hasOutskirt) {
+    // 광역: 매림(98.80, 18.95) ~ 메캄퐁(99.37, 18.87) ~ 공항(18.75)
+    const lats = steps.map(s => s.coords[0]).concat([18.765, 18.805]);
+    const lngs = steps.map(s => s.coords[1]).concat([98.955, 99.005]);
+    minLat = Math.min(...lats) - 0.022;
+    maxLat = Math.max(...lats) + 0.026;
+    minLng = Math.min(...lngs) - 0.035;
+    maxLng = Math.max(...lngs) + 0.035;
+  } else {
+    // 도심 확대: 공항·반캉왓(남서) ~ 징짜이·왓켓(북동)
+    minLat = 18.760; maxLat = 18.814;
+    minLng = 98.940; maxLng = 99.012;
+  }
+
+  function proj(lat, lng) {
+    const padX = 52, padY = 46;
+    const x = padX + ((lng - minLng) / (maxLng - minLng)) * (W - padX * 2);
+    const y = H - padY - ((lat - minLat) / (maxLat - minLat)) * (H - padY * 2);
+    return [Math.round(x * 10) / 10, Math.round(y * 10) / 10];
+  }
+
+  // 치앙마이 랜드마크 지형 폴리곤/패스 (올드타운 정사각형 해자, 핑강, 도이수텝 산자락, 님만 구역, 공항 활주로)
+  const moatNW = proj(18.7956, 98.9784), moatNE = proj(18.7956, 98.9935);
+  const moatSE = proj(18.7814, 98.9935), moatSW = proj(18.7814, 98.9784);
+  const nimNW = proj(18.8025, 98.9630), nimSE = proj(18.7940, 98.9705);
+  const cnxPt = proj(18.7668, 98.9626);
+  const ping1 = proj(maxLat, 99.0005), ping2 = proj(18.795, 99.0018), ping3 = proj(18.780, 99.0030), ping4 = proj(minLat, 98.9990);
+
+  const lblOldTown = L === "KO" ? "올드타운(성벽)" : L === "EN" ? "Old Town" : "คูเมือง";
+  const lblNimman = L === "KO" ? "님만해민" : L === "EN" ? "Nimman" : "นิมมาน";
+  const lblPing = L === "KO" ? "핑강" : L === "EN" ? "Ping River" : "แม่น้ำปิง";
+  const lblSuthep = L === "KO" ? "▲ 도이수텝 산자락" : L === "EN" ? "▲ Doi Suthep" : "▲ ดอยสุเทพ";
+  const scaleTag = hasOutskirt
+    ? (L === "KO" ? "광역 동선 지도 (도심 ↔ 외곽 산악)" : L === "EN" ? "Regional Route View" : "มุมมองเส้นทางรอบนอก")
+    : (L === "KO" ? "치앙마이 도심 확대 동선도" : L === "EN" ? "Chiang Mai City Zoom View" : "มุมมองตัวเมืองเชียงใหม่");
+
+  // 경로 곡선 생성 (겹치는 왕복 구간이 잘 보이도록 살짝 아치형 곡선 베지어 처리)
+  let pathsSVG = "";
+  let fullPathD = "";
+  const projected = steps.map(s => proj(s.coords[0], s.coords[1]));
+
+  for (let i = 0; i < projected.length - 1; i++) {
+    const [x1, y1] = projected[i];
+    const [x2, y2] = projected[i + 1];
+    const dx = x2 - x1, dy = y2 - y1;
+    const dist = Math.hypot(dx, dy);
+    // 역방향 왕복선이 겹치지 않게 수직 오프셋 부여
+    const curveOffset = dist > 20 ? Math.min(26, dist * 0.16) : 0;
+    const nx = dist > 0 ? -dy / dist : 0;
+    const ny = dist > 0 ? dx / dist : 0;
+    const cx = Math.round((x1 + x2) / 2 + nx * curveOffset);
+    const cy = Math.round((y1 + y2) / 2 + ny * curveOffset);
+    const segD = `M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`;
+    if (i === 0) fullPathD = `M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`;
+    else fullPathD += ` Q ${cx} ${cy} ${x2} ${y2}`;
+
+    const isPastOrCur = i < activeIdx;
+    const strokeCol = i === activeIdx - 1 ? "#C85A32" : (isPastOrCur ? "#2B5B4E" : "#5B8779");
+    pathsSVG += `<path d="${segD}" fill="none" stroke="${strokeCol}" stroke-width="${i === activeIdx - 1 ? 4 : 3}" stroke-dasharray="${i === activeIdx - 1 ? 'none' : '7 5'}" marker-end="url(#routeArr)"/>`;
+    // 구간 중간 이동수단 미니 라벨
+    const mx = Math.round(0.25 * x1 + 0.5 * cx + 0.25 * x2);
+    const my = Math.round(0.25 * y1 + 0.5 * cy + 0.25 * y2);
+    if (dist > 48) {
+      const mTxt = steps[i + 1].mode;
+      const bw = Math.max(48, mTxt.length * 6.8 + 12);
+      pathsSVG += `
+        <g transform="translate(${mx},${my})">
+          <rect x="${-bw/2}" y="-9" width="${bw}" height="17" rx="8" fill="#FFFFFF" fill-opacity="0.92" stroke="#C8DDD4" stroke-width="1"/>
+          <text x="0" y="3" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2B5B4E">${esc(mTxt)}</text>
+        </g>`;
+    }
+  }
+
+  // 지점 핀 및 라벨 (동일 좌표 중복 방문 시 번호 병기 e.g., "1·5")
+  const coordGroups = {};
+  projected.forEach(([x, y], i) => {
+    const key = `${Math.round(x)},${Math.round(y)}`;
+    if (!coordGroups[key]) coordGroups[key] = { x, y, indices: [], name: steps[i].name };
+    coordGroups[key].indices.push(i + 1);
+  });
+
+  let pinsSVG = "";
+  Object.values(coordGroups).forEach((g, gIdx) => {
+    const isAct = g.indices.includes(activeIdx + 1);
+    const badgeStr = g.indices.join("·");
+    const r = badgeStr.length > 2 ? 15 : 13;
+    const labelY = gIdx % 2 === 0 ? -19 : 26;
+    const labelTxt = g.name.length > 16 ? g.name.slice(0, 15) + "…" : g.name;
+    const lw = Math.max(64, labelTxt.length * 7.8 + 16);
+    const lx = Math.min(W - lw/2 - 8, Math.max(lw/2 + 8, g.x));
+
+    pinsSVG += `
+      <g style="cursor:pointer" onclick="focusMapStep(${g.indices[0] - 1})">
+        ${isAct ? `<circle cx="${g.x}" cy="${g.y}" r="${r + 7}" fill="#C85A32" fill-opacity="0.22"/>` : ""}
+        <circle cx="${g.x}" cy="${g.y}" r="${r}" fill="${isAct ? '#C85A32' : '#2B5B4E'}" stroke="#FFFFFF" stroke-width="2.5"/>
+        <text x="${g.x}" y="${g.y + 4}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#FFFFFF">${badgeStr}</text>
+        <rect x="${lx - lw/2}" y="${g.y + labelY - 11}" width="${lw}" height="18" rx="6" fill="${isAct ? '#FCECE5' : '#FFFFFF'}" fill-opacity="0.95" stroke="${isAct ? '#C85A32' : '#2B5B4E'}" stroke-width="1.2"/>
+        <text x="${lx}" y="${g.y + labelY + 2}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1F2421">${esc(labelTxt)}</text>
+      </g>
+    `;
+  });
+
+  // 애니메이션 무버 (재생 시 fullPathD를 따라 이동하는 주황색 여행자 마커)
+  const [curX, curY] = projected[activeIdx] || projected[0];
+  const moverSVG = `<g id="svgMoverDot" transform="translate(${curX},${curY})">
+    <circle cx="0" cy="0" r="9" fill="#C85A32" stroke="#FFFFFF" stroke-width="2.5"/>
+  </g>`;
+
+  return `
+  <svg id="cmRouteSvg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#E7F0EA"/>
+        <stop offset="55%" stop-color="#F5F2EA"/>
+        <stop offset="100%" stop-color="#ECE7DC"/>
+      </linearGradient>
+      <marker id="routeArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+        <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#C85A32"/>
+      </marker>
+    </defs>
+
+    <!-- 배경 지형 -->
+    <rect width="${W}" height="${H}" fill="url(#bgGrad)"/>
+    <!-- 서쪽 도이수텝 산악 등고선 영역 -->
+    <path d="M 0 0 L ${Math.max(95, proj(18.81, 98.948)[0])} 0 Q ${Math.max(120, proj(18.79, 98.952)[0])} ${H*0.5} ${Math.max(80, proj(18.76, 98.945)[0])} ${H} L 0 ${H} Z" fill="#D5E5DA" fill-opacity="0.7"/>
+    <text x="16" y="54" font-size="11" font-weight="800" fill="#4A6B5D">${lblSuthep}</text>
+
+    ${hasOutskirt ? `
+      <ellipse cx="${proj(18.905, 98.82)[0]}" cy="${proj(18.905, 98.82)[1]}" rx="58" ry="34" fill="#CBE0D2" fill-opacity="0.65"/>
+      <ellipse cx="${proj(18.864, 99.351)[0]}" cy="${proj(18.864, 99.351)[1]}" rx="62" ry="36" fill="#CBE0D2" fill-opacity="0.65"/>
+    ` : ""}
+
+    <!-- 동쪽 핑강 물줄기 -->
+    <path d="M ${ping1[0]} ${ping1[1]} Q ${ping2[0]} ${ping2[1]} ${ping3[0]} ${ping3[1]} T ${ping4[0]} ${ping4[1]}" fill="none" stroke="#B8D7E8" stroke-width="${hasOutskirt ? 5 : 12}" stroke-linecap="round"/>
+    <text x="${Math.min(W - 44, ping2[0] + 10)}" y="${Math.max(30, Math.min(H - 20, ping2[1]))}" font-size="10.5" font-weight="800" fill="#4B7F9B">${lblPing}</text>
+
+    <!-- 올드타운 정사각형 해자(성벽) -->
+    <polygon points="${moatNW.join(',') } ${moatNE.join(',')} ${moatSE.join(',')} ${moatSW.join(',')}" fill="#EFE8D8" stroke="#85A7BA" stroke-width="${hasOutskirt ? 2 : 4}" stroke-linejoin="round"/>
+    <text x="${(moatNW[0]+moatNE[0])/2}" y="${(moatNW[1]+moatSE[1])/2 + 4}" text-anchor="middle" font-size="${hasOutskirt ? 9 : 11.5}" font-weight="800" fill="#6D6352" opacity="0.85">${lblOldTown}</text>
+
+    <!-- 님만해민 구역 박스 -->
+    <rect x="${nimNW[0]}" y="${nimNW[1]}" width="${Math.max(18, nimSE[0]-nimNW[0])}" height="${Math.max(18, nimSE[1]-nimNW[1])}" rx="6" fill="#FCECE5" fill-opacity="0.7" stroke="#E0B19E" stroke-width="1.4" stroke-dasharray="3 2"/>
+    ${!hasOutskirt ? `<text x="${(nimNW[0]+nimSE[0])/2}" y="${nimNW[1] - 5}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#A2492A">${lblNimman}</text>` : ""}
+
+    <!-- 치앙마이 공항 표시 -->
+    <rect x="${cnxPt[0]-18}" y="${cnxPt[1]-7}" width="36" height="14" rx="4" fill="#E1E6EA" stroke="#96A3AE" stroke-width="1"/>
+    <text x="${cnxPt[0]}" y="${cnxPt[1]+22}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#5D6B75">✈️ CNX</text>
+
+    <!-- 상단 배너 타이틀 -->
+    <rect x="12" y="10" width="${W - 24}" height="28" rx="8" fill="#2B5B4E" fill-opacity="0.9"/>
+    <text x="24" y="28" font-size="12" font-weight="800" fill="#FFFFFF">${esc(dayObj.dow[L])} · ${esc(dayObj.title[L])}</text>
+    <text x="${W - 22}" y="28" text-anchor="end" font-size="10.5" font-weight="700" fill="#D5EFE5">${esc(scaleTag)}</text>
+
+    <!-- 이동 경로 곡선 & 화살표 -->
+    ${pathsSVG}
+    <!-- 번호 핀 -->
+    ${pinsSVG}
+    <!-- 애니메이션 마커 -->
+    ${moverSVG}
+  </svg>`;
+}
+
+function renderRouteMapTab() {
+  stopAnimation();
+  const L = state.lang, ui = UI[L];
+  document.getElementById("modeIllustBtn").textContent = ui.modeIllust;
+  document.getElementById("modeRealBtn").textContent = ui.modeReal;
+  document.getElementById("modeIllustBtn").classList.toggle("active", state.mapMode === "illust");
+  document.getElementById("modeRealBtn").classList.toggle("active", state.mapMode === "real");
+  document.getElementById("dlSvgBtn").textContent = ui.dlImg;
+  document.getElementById("dlSvgBtn").classList.toggle("hidden", state.mapMode !== "illust");
+  document.getElementById("svgMapWrap").classList.toggle("hidden", state.mapMode !== "illust");
+  document.getElementById("chiangMaiMap").classList.toggle("hidden", state.mapMode !== "real");
+
+  // 날짜 칩
+  const strip = document.getElementById("mapDayStrip");
+  strip.innerHTML = DAYS.map(d => {
+    const sd = d.date.slice(5).replace("-", "/");
+    return `<button class="day-chip ${state.mapDay === d.date ? 'active' : ''}" onclick="selectMapDay('${d.date}')">${sd}<span>${d.dow[L].split(" ")[0]}</span></button>`;
+  }).join("");
+
+  const dayObj = DAYS.find(d => d.date === state.mapDay) || DAYS[0];
+  const steps = getActiveDaySteps(dayObj);
+  if (state.activeStepIdx >= steps.length) state.activeStepIdx = 0;
+
+  document.getElementById("mapPanelTitle").textContent = `🗺️ ${dayObj.dow[L]} · ${dayObj.title[L]}`;
+  document.getElementById("playBtn").textContent = ui.play;
+
+  // 스위치 컨트롤 표시 (21일 / 24일)
+  const swBar = document.getElementById("mapSwitchBar");
+  if (dayObj.switchId && SWITCHES[dayObj.switchId]) {
+    const sw = SWITCHES[dayObj.switchId];
+    const actId = state.swSelection[dayObj.switchId];
+    swBar.innerHTML = `
+      <div class="switch-card" style="margin-top:10px;">
+        <span class="switch-tag">🔀 ${ui.switchBadge}</span>
+        <div class="switch-btns" style="margin-top:4px;margin-bottom:0;">
+          ${sw.options.map(o => `<button class="sw-btn ${o.id === actId ? 'active' : ''}" onclick="selSw('${dayObj.switchId}','${o.id}')">Option ${o.id}</button>`).join("")}
+        </div>
+      </div>`;
+  } else {
+    swBar.innerHTML = "";
+  }
+
+  // 1) 일러스트 지형 SVG 렌더링
+  document.getElementById("svgMapWrap").innerHTML = buildIllustratedMapSVG(dayObj, steps, state.activeStepIdx);
+
+  // 2) 온라인 실제 도로 지도 렌더링
+  if (state.mapMode === "real") {
+    drawRealLeafletMap(steps, state.activeStepIdx);
+  }
+
+  // 3) 하단 단계별 타임라인
+  document.getElementById("routeTimeline").innerHTML = steps.map((st, i) => `
+    <div class="step-row ${i === state.activeStepIdx ? 'active' : ''}" onclick="focusMapStep(${i})">
+      <div class="step-num">${i + 1}</div>
+      <div class="step-info">
+        <strong>${st.icon} ${esc(st.name)} <span style="font-weight:600;color:var(--primary)">(${esc(st.time)})</span></strong>
+        <div class="step-meta">[${esc(st.mode)}] ${esc(st.desc)}</div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function drawRealLeafletMap(steps, highlightIdx) {
+  if (typeof L === "undefined") return;
+  if (!mapInstance) {
+    mapInstance = L.map("chiangMaiMap", { zoomControl: true }).setView([18.7955, 98.975], 13);
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+      attribution: "&copy; OpenStreetMap &copy; CARTO",
+      maxZoom: 18
+    }).addTo(mapInstance);
+    routeLayerGroup = L.layerGroup().addTo(mapInstance);
+  }
+  setTimeout(() => mapInstance.invalidateSize(), 60);
+  routeLayerGroup.clearLayers();
+  if (!steps.length) return;
+
+  const latlngs = steps.map(s => s.coords);
+  L.polyline(latlngs, { color: "#2B5B4E", weight: 4, opacity: 0.88, dashArray: "8, 6" }).addTo(routeLayerGroup);
+
+  steps.forEach((st, i) => {
+    const isAct = i === highlightIdx;
+    const icon = L.divIcon({
+      className: "",
+      html: `<div class="num-pin ${isAct ? 'active' : ''}" style="width:26px;height:26px;line-height:22px;">${i + 1}</div>`,
+      iconSize: [26, 26],
+      iconAnchor: [13, 13]
+    });
+    const m = L.marker(st.coords, { icon }).addTo(routeLayerGroup);
+    m.bindPopup(`<strong>${i + 1}. ${st.name}</strong><br><span style="font-size:12px">${st.time} (${st.mode})<br>${st.desc}</span>`);
+    m.on("click", () => focusMapStep(i));
+  });
+
+  if (steps.length === 1) mapInstance.setView(steps[0].coords, 14);
+  else mapInstance.fitBounds(L.latLngBounds(latlngs), { padding: [34, 34] });
+}
+
+window.selectMapDay = dt => {
+  state.mapDay = dt;
+  state.activeStepIdx = 0;
+  renderRouteMapTab();
+};
+window.setMapMode = mode => {
+  state.mapMode = mode;
+  renderRouteMapTab();
+};
+window.focusMapStep = idx => {
+  state.activeStepIdx = idx;
+  renderRouteMapTab();
+  if (state.mapMode === "real" && mapInstance) {
+    const dayObj = DAYS.find(d => d.date === state.mapDay) || DAYS[0];
+    const steps = getActiveDaySteps(dayObj);
+    if (steps[idx]) mapInstance.setView(steps[idx].coords, Math.max(mapInstance.getZoom(), 14), { animate: true });
+  }
+};
+
+function stopAnimation() {
+  if (animTimer) { clearInterval(animTimer); animTimer = null; }
+  if (leafletMover && routeLayerGroup) { routeLayerGroup.removeLayer(leafletMover); leafletMover = null; }
+  const btn = document.getElementById("playBtn");
+  if (btn) btn.textContent = UI[state.lang].play;
+}
+
+window.togglePlayRoute = function() {
+  if (animTimer) { stopAnimation(); return; }
+  const dayObj = DAYS.find(d => d.date === state.mapDay) || DAYS[0];
+  const steps = getActiveDaySteps(dayObj);
+  if (steps.length < 2) return;
+
+  document.getElementById("playBtn").textContent = UI[state.lang].pause;
+  let seg = 0, t = 0;
+
+  if (state.mapMode === "real" && mapInstance && routeLayerGroup) {
+    leafletMover = L.circleMarker(steps[0].coords, {
+      radius: 9, fillColor: "#C85A32", color: "#FFFFFF", weight: 3, fillOpacity: 1
+    }).addTo(routeLayerGroup);
+  }
+
+  animTimer = setInterval(() => {
+    t += 0.05;
+    if (t >= 1) {
+      t = 0;
+      seg++;
+      state.activeStepIdx = seg;
+      document.querySelectorAll(".step-row").forEach((el, idx) => el.classList.toggle("active", idx === seg));
+      if (seg >= steps.length - 1) {
+        stopAnimation();
+        state.activeStepIdx = steps.length - 1;
+        renderRouteMapTab();
+        return;
+      }
+    }
+
+    if (state.mapMode === "real" && leafletMover) {
+      const a = steps[seg].coords, b = steps[seg + 1].coords;
+      leafletMover.setLatLng([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+    } else {
+      // SVG 내 무버 좌표 보간
+      const svgEl = document.getElementById("cmRouteSvg");
+      const dot = document.getElementById("svgMoverDot");
+      if (svgEl && dot) {
+        const hasOutskirt = steps.some(s => s.coords[1] < 98.90 || s.coords[1] > 99.10 || s.coords[0] > 18.84);
+        let minLat, maxLat, minLng, maxLng;
+        if (hasOutskirt) {
+          const lats = steps.map(s => s.coords[0]).concat([18.765, 18.805]);
+          const lngs = steps.map(s => s.coords[1]).concat([98.955, 99.005]);
+          minLat = Math.min(...lats) - 0.022; maxLat = Math.max(...lats) + 0.026;
+          minLng = Math.min(...lngs) - 0.035; maxLng = Math.max(...lngs) + 0.035;
+        } else {
+          minLat = 18.760; maxLat = 18.814; minLng = 98.940; maxLng = 99.012;
+        }
+        const proj = (lat, lng) => [52 + ((lng - minLng)/(maxLng - minLng))*(680 - 104), 420 - 46 - ((lat - minLat)/(maxLat - minLat))*(420 - 92)];
+        const [x1, y1] = proj(steps[seg].coords[0], steps[seg].coords[1]);
+        const [x2, y2] = proj(steps[seg + 1].coords[0], steps[seg + 1].coords[1]);
+        const dx = x2 - x1, dy = y2 - y1, dist = Math.hypot(dx, dy);
+        const off = dist > 20 ? Math.min(26, dist * 0.16) : 0;
+        const cx = (x1 + x2)/2 + (dist > 0 ? -dy/dist : 0) * off;
+        const cy = (y1 + y2)/2 + (dist > 0 ? dx/dist : 0) * off;
+        const bx = (1 - t)*(1 - t)*x1 + 2*(1 - t)*t*cx + t*t*x2;
+        const by = (1 - t)*(1 - t)*y1 + 2*(1 - t)*t*cy + t*t*y2;
+        dot.setAttribute("transform", `translate(${bx.toFixed(1)},${by.toFixed(1)})`);
+      }
+    }
+  }, 45);
+};
+
+// SVG 동선 지도를 고화질 PNG 이미지로 바로 저장하는 기능
+window.downloadRoutePNG = function() {
+  const svgEl = document.getElementById("cmRouteSvg");
+  if (!svgEl) return;
+  const xml = new XMLSerializer().serializeToString(svgEl);
+  const svg64 = btoa(unescape(encodeURIComponent(xml)));
+  const img = new Image();
+  img.onload = function() {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1360;
+    canvas.height = 840;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(img, 0, 0, 1360, 840);
+    const a = document.createElement("a");
+    a.download = `ChiangMai_Route_${state.mapDay}.png`;
+    a.href = canvas.toDataURL("image/png");
+    a.click();
+  };
+  img.src = "data:image/svg+xml;base64," + svg64;
+};
+
+// ==============================================================================
+// TAB 3: 장소·지도 목록
+// ==============================================================================
+function renderPlaces() {
+  const L = state.lang, ui = UI[L];
+  document.getElementById("placesHeading").textContent = ui.placesHeading;
+  document.getElementById("placeSearch").placeholder = ui.searchPh;
+  document.getElementById("placeFilters").innerHTML = Object.entries(ui.filters).map(([k, lbl]) =>
+    `<button class="filter-pill ${state.placeFilter === k ? 'active' : ''}" onclick="setPF('${k}')">${lbl}</button>`
+  ).join("");
+
+  const keys = Object.keys(PLACES).sort((a, b) => {
+    const an = /^\d+$/.test(a), bn = /^\d+$/.test(b);
+    if (an && bn) return a.localeCompare(b);
+    if (an) return -1;
+    if (bn) return 1;
+    return a.localeCompare(b);
+  });
+  const q = state.search.trim().toLowerCase();
+  const filtered = keys.filter(k => {
+    const p = PLACES[k];
+    const isSaved = /^\d+$/.test(k);
+    if (state.placeFilter === "saved" && !isSaved) return false;
+    if (state.placeFilter === "extra" && isSaved) return false;
+    if (state.placeFilter === "core" && p.cat !== "core") return false;
+    if (state.placeFilter === "backup" && p.cat !== "backup") return false;
+    if (q) {
+      const hay = `${k} ${p.KO} ${p.EN} ${p.TH} ${p.meta.KO} ${p.meta.EN} ${p.meta.TH} ${p.tag}`.toLowerCase();
+      return hay.includes(q);
+    }
+    return true;
+  });
+
+  document.getElementById("placesList").innerHTML = filtered.map(k => {
+    const p = PLACES[k];
+    const isSaved = /^\d+$/.test(k);
+    return `
+      <div class="place-item">
+        <div style="flex:1;min-width:0;">
+          <div>
+            <span class="place-id ${isSaved ? '' : 'extra'}">${isSaved ? '#' + k : 'SPOT'}</span>
+            <span style="font-size:0.72rem;font-weight:700;color:var(--muted)">${esc(p.tag)}</span>
+          </div>
+          <div class="place-name">${esc(p[L])}</div>
+          <div class="place-sub">${esc(p.meta[L])}</div>
+        </div>
+        <a class="map-go" href="${p.url}" target="_blank" rel="noopener">${ui.openMap} ↗</a>
+      </div>
+    `;
+  }).join("");
+}
+window.setPF = f => { state.placeFilter = f; renderPlaces(); };
+
+function setTab(t) {
+  stopAnimation();
+  state.tab = t;
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
+  ["schedule", "routemap", "places"].forEach(id => {
+    document.getElementById("tab-" + id).classList.toggle("hidden", id !== t);
+  });
+  if (t === "routemap") renderRouteMapTab();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderAll() {
+  const L = state.lang, ui = UI[L];
+  document.getElementById("appTitle").textContent = ui.title;
+  document.getElementById("appSub").textContent = ui.sub;
+  document.getElementById("navSchedule").textContent = ui.nav[0];
+  document.getElementById("navRoutemap").textContent = ui.nav[1];
+  document.getElementById("navPlaces").textContent = ui.nav[2];
+  renderSchedule();
+  if (state.tab === "routemap") renderRouteMapTab();
+  renderPlaces();
+}
+
+document.querySelectorAll(".lang-btn").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".lang-btn").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  state.lang = b.dataset.lang;
+  localStorage.setItem("cm26_v4_lang", state.lang);
+  renderAll();
+}));
+document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
+document.getElementById("placeSearch").addEventListener("input", e => { state.search = e.target.value; renderPlaces(); });
+
+// 초기 언어 버튼 활성화 동기화
+document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === state.lang));
+renderAll();
+</script>
+</body>
+</html>
