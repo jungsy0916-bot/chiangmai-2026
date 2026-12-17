@@ -432,6 +432,29 @@ html:lang(th) .gdFacts div{grid-template-columns:90px minmax(0,1fr)}
 
 .pkWalk .pkAction{margin-top:7px}
 
+.navBlock{margin:10px 0;min-width:0}
+.navPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.navPair .btn{display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;min-height:46px;line-height:1.32;text-align:center;padding:9px 5px;word-break:keep-all;overflow-wrap:anywhere}
+.navPair .navStart{color:#fff;background:#106656;border-color:#106656}
+.navPair .navPreview{color:#165d50;border-color:#b9d0c5;background:#fbfdfb}
+.navPair .btn:focus-visible,.navExtra>summary:focus-visible{outline:3px solid #d39235;outline-offset:2px}
+.navPair .navStart:hover{background:#095145}
+.navPair .navPreview:hover{background:#eef6f1}
+.navDest,.navHint{display:flex;gap:5px;align-items:flex-start;font-size:12.5px;font-weight:600;color:#3f6356;margin-bottom:6px;line-height:1.5;overflow-wrap:anywhere}
+.navDest svg,.navHint svg{margin-top:2px}
+.navHint{margin:0 0 17px;font-weight:450}
+.navExtra{border-top:1px dashed var(--line);padding-top:2px}
+.navExtra>summary{display:flex;align-items:center;gap:6px;cursor:pointer;list-style:none;min-height:37px;color:#116253;font-size:13px;font-weight:650}
+.navExtra>summary::-webkit-details-marker{display:none}
+.navExtra>summary svg:last-child{margin-left:auto}
+.navExtra[open]>summary svg:last-child{transform:rotate(90deg)}
+.pkBody>.navBlock{margin:3px 0 1px}
+.pkNote .navPair .btn{font-size:13px}
+.pkItem .pkBtns .gdMap{margin-inline:3px}
+@media(max-width:430px){.navPair .btn{font-size:13px;gap:4px}.navPair{gap:6px}}
+@media(max-width:365px){.navPair .btn,.pkNote .navPair .btn{font-size:12px;padding:8px 3px}.navPair .btn svg{width:14px;height:14px}}
+@media print{.navBlock,.navHint,.navExtra{display:none}}
+
 </style></head><body>
 <header><div class="page" id="bar">
 <button class="brand" onclick="go('today',current())"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#165144"/><circle cx="24" cy="13" r="6" fill="#f7cd87"/><path fill="#efead7" d="M4 23L15 10L26 24L18 20L15 16L10 22L15 20Z"/><path fill="#a7c5ac" d="M17 26L28 16L36 25L29 21L26 23L29 24L25 25Z"/><path fill="none" stroke="#fbe0a1" stroke-width="1.6" stroke-linecap="round" d="M8 27Q17 24 21 28T32 28 M12 31Q15 30 20 32T27 32"/></svg><span><strong>Seyun &amp; Nara</strong><small>Travel journal</small></span></button>
@@ -481,7 +504,7 @@ function modeName(m){return {walk:T('도보','Walk','เดิน'),drive:T('렌
 const modeIcon=m=>({walk:'walk',drive:'car',flight:'plane',stay:'clock',grab:'taxi'}[m]);
 const viewName=t=>({today:T('오늘','Today','วันนี้'),plan:T('일정','Itinerary','แผนเที่ยว'),maps:T('지도','Map','แผนที่'),money:T('경비','Expenses','ค่าใช้จ่าย'),more:T('더보기','More','เพิ่มเติม'),prep:T('여행 준비','Travel kit','เตรียมตัว'),places:T('저장한 장소','Places','สถานที่')})[t];
 function link(url,title,iconId='arrow',cn='btn'){return `<a href="${esc(url)}" class="${cn}" target="_blank" rel="noopener noreferrer">${icon(iconId,16)}${title}</a>`}
-function statusActions(r,focus=false){return `<div class="row wrap acts">${r.pid?link(r.mode==='flight'?PLACES[r.pid].url:dir(r.pid,null,r.mode),r.mode==='flight'?T('공항 지도','Airport','สนามบิน'):PLACES[r.pid].area?T('주변 검색','Search area','ค้นหา'):T('길찾기','Directions','นำทาง'),'arrow','btn '+(focus?'primary':'')):''}${rideTickets[r.id]&&!r.status?link(rideTickets[r.id],rideLabel(),'ticket'):''}${r.status?`<button class="btn" onclick="mark('${r.id}','')">${icon('undo',15)}${statusText(r.status)} · ${T('취소','Undo','ยกเลิก')}</button>`:`<button class="btn" onclick="mark('${r.id}','done')">${icon('check',16)}${T('완료','Done','เสร็จ')}</button>${r.pri!==0&&r.id!=='6_return'?`<button class="btn quiet" onclick="mark('${r.id}','skip')">${T('건너뛰기','Skip','ข้าม')}</button>`:''}`}</div>`}
+function statusActions(r,focus=false){return `<div class="row wrap acts">${!navKey(r)&&r.pid?link(r.mode==='flight'?PLACES[r.pid].url:dir(r.pid,null,r.mode),r.mode==='flight'?T('공항 지도','Airport','สนามบิน'):PLACES[r.pid].area?T('주변 검색','Search area','ค้นหา'):r.mode==='walk'?T('도보 길찾기','Walking route','เส้นทางเดิน'):T('길찾기','Directions','นำทาง'),'arrow','btn '+(focus?'primary':'')):''}${rideTickets[r.id]&&!r.status?link(rideTickets[r.id],rideLabel(),'ticket'):''}${r.status?`<button class="btn" onclick="mark('${r.id}','')">${icon('undo',15)}${statusText(r.status)} · ${T('취소','Undo','ยกเลิก')}</button>`:`<button class="btn" onclick="mark('${r.id}','done')">${icon('check',16)}${T('완료','Done','เสร็จ')}</button>${r.pri!==0&&r.id!=='6_return'?`<button class="btn quiet" onclick="mark('${r.id}','skip')">${T('건너뛰기','Skip','ข้าม')}</button>`:''}`}</div>`}
 function toggleOverview(){all=!all;gSetUrl(S.tab);render()}
 function daysBar(overview){
  return `<div class="days scroll" id="dates">${overview?`<button class="dt ${all?'on':''}" onclick="toggleOverview()">${icon('calendar',18)}<small>${T('전체','All','รวม')}</small></button>`:''}${DATES.map((_,d)=>`<button class="dt ${!all&&S.day===d?'on':''}" onclick="go('${S.tab}',${d})" aria-label="${dayStr(d)}" aria-pressed="${!all&&S.day===d}"><b>${19+d}</b><small>${week(d)}</small>${d===clock().i?'<i></i>':''}</button>`).join('')}</div>`
@@ -1228,6 +1251,13 @@ function mpSvg(){
 }
 function mpUrl(i){
  let s=mpItems[i],prev=mpItems[i-1];
+ const lot=PK[navKey(s)]?.lot;
+ if(mpLeg(i)&&lot){
+  const url=new URL(dir(s.pid,prev.pid,'drive'));
+  const to=new URL(pkDirections(lot)).searchParams;
+  for(const field of ['destination','destination_place_id'])url.searchParams.set(field,to.get(field));
+  return url.href
+ }
  return mpLeg(i)?dir(s.pid,prev.pid,s.mode==='walk'?'walk':'drive'):PLACES[s.pid].url;
 }
 const checkedLegs={
@@ -1270,7 +1300,7 @@ function mpDetails(){
  let i=mpSelected,s=mpItems[i];
  return `<div class="mpMeta"><b>${i+1} / ${mpItems.length}</b> &nbsp; ${mpTime(s)} · ${mpModeFor(s)}${mpRoadInfo(i)}</div>
  <strong>${esc(s.title)}</strong><div class="small muted">${esc(s.desc||'')}</div>${gInline(s)}
- <div class="mpButtons"><a class="btn primary" target="_blank" href="${esc(mpUrl(i))}" rel="noopener noreferrer">${icon('compass',16)}${mpLeg(i)?T('구간 길찾기','Directions','นำทาง'):T('지도 보기','Google Maps','ดูแผนที่')}</a>
+ <div class="mpButtons"><a class="btn${navKey(s)?'':' primary'}" target="_blank" href="${esc(mpUrl(i))}" rel="noopener noreferrer">${icon('compass',16)}${mpLeg(i)?(navKey(s)?T('이전 장소에서 출발','From previous stop','จากจุดก่อนหน้า'):T('구간 길찾기','Directions','นำทาง')):T('지도 보기','Google Maps','ดูแผนที่')}</a>
  <a class="btn" target="_blank" href="${esc(dir('03',null,'drive'))}" rel="noopener noreferrer">${icon('home',15)} S17</a></div>`;
 }
 function mpRouteList(){
@@ -1870,7 +1900,47 @@ function breakfastInfo(r){
  return '<div class="ntBreakfast">'+link(dir('khao_ngai','03','drive'),T(at+' S17 출발','Leave S17 at '+at,'ออกจาก S17 '+at+' น.'),'car','gdMap')+
   link('tel:'+guides.khao_ngai.tel,T('영업 확인','Call to check','โทรถามร้าน'),'phone','gdMap')+'</div>';
 }
-function gInline(r){return pkInline(r)+gVisit(r)}
+// Current-location driving links stay separate from fixed-origin previews, Grab and walking.
+function navKey(r){
+ return r&&r.mode==='drive'&&!r.isOrigin&&!r.status?pkKey(r):''
+}
+function navPair(k,lot=null,caption=''){
+ const preview=lot?pkDirections(lot):dir(k);
+ const start=new URL(preview);
+ // The start URL must have no fixed origin, even when opened on the itinerary map.
+ if(start.searchParams.get('travelmode')!=='driving'||!start.searchParams.get('destination_place_id')||start.searchParams.has('origin'))return '';
+ start.searchParams.set('dir_action','navigate');
+ const label=lot?T('주차장 내비','Drive to lot','ไปที่จอดรถ'):T('내비 시작','Navigate','เริ่มนำทาง');
+ const see=T('경로 미리보기','Preview route','ดูเส้นทาง');
+ const dest=lot?T(...lot.name):PLACES[k][S.lang];
+ const at=caption?'<div class="navDest">'+icon('pin',14)+'<span>'+esc(caption)+'</span></div>':'';
+ return '<div class="navBlock">'+at+'<div class="navPair">'+
+ '<a href="'+esc(start.href)+'" class="btn primary navStart" rel="noreferrer" aria-label="'+esc(label+' · '+dest)+'">'+icon('arrow',17)+label+'</a>'+
+ '<a href="'+esc(preview)+'" class="btn navPreview" target="_blank" rel="noopener noreferrer" aria-label="'+esc(see+' · '+dest)+'">'+icon('map',16)+see+'</a></div></div>'
+}
+function navControls(r,showTarget=true){
+ const k=navKey(r);if(!k)return '';
+ const lot=PK[k].lot;
+ let caption=lot?T(...lot.name):'';
+ if(r.id==='5_lunch')caption=T('점심 후보','Lunch option','มื้อกลางวันที่แนะนำ')+' · '+gName(k)+(lot?' → '+caption:'');
+ if(r.id==='3_local')caption=T('S17 호텔에 주차 후 도보','Park at S17 and walk','จอดที่ S17 แล้วเดินต่อ');
+ if(['skyline_luge','tree_top','villa_vadee','10','kangjong','mon_jam'].includes(k))caption=(caption?caption+' · ':'')+T('산길은 출발 전에 경로를 확인하세요.','Preview the mountain route before driving.','ดูเส้นทางขึ้นเขาก่อนออกเดินทาง');
+ return navPair(k,lot,showTarget?caption:'')
+}
+function navExtra(k,lot,label){
+ return '<details class="navExtra"><summary>'+icon('compass',15)+esc(label)+icon('chevron',14)+'</summary>'+navPair(k,lot,lot?T(...lot.name):PLACES[k][S.lang])+'</details>'
+}
+function navWalkFromLot(k,lot){
+ const url=new URL(dir(k,null,'walk'));
+ url.searchParams.set('origin',lot.name[1]+', Chiang Mai, Thailand');
+ url.searchParams.set('origin_place_id',lot.placeId);
+ return link(url.href,T('주차 후 도보','Walk from lot','เดินจากที่จอดรถ'),'walk','btn pkAction')
+}
+function navHint(){
+ return T('구글 지도가 현재 위치에서 안내를 시작해요. 경로만 뜨면 ‘시작’을 누르세요.','Google Maps uses your current location. If a preview opens, tap Start.','Google Maps ใช้ตำแหน่งปัจจุบัน หากเห็นแค่เส้นทาง ให้แตะเริ่ม')
+}
+
+function gInline(r){return navControls(r)+pkInline(r,true)+gVisit(r)}
 function gVisit(r){
  if(r.id==='3_brunch')return breakfastInfo(r)+gCompact('khao_ngai');
  const item=gStop(r);if(!item)return '';
@@ -1934,23 +2004,32 @@ function pkInfo(k,r){
  if(k!=='22'||r?.mode!=='drive')return v;
  return {...v,label:['매장 주차 문의','Ask at Adirak','ถามที่ร้านก่อนจอด'],how:['반캉왓을 건너뛰고 바로 가면 아디락에 주차 위치를 물어봐요.','If skipping Baan Kang Wat, ask Adirak where to park on arrival.','หากไม่แวะบ้านข้างวัด ให้ถามร้านอาดิรักว่าจอดได้ที่ไหน'],fee:['요금 미확인','Rate unconfirmed','ยังไม่ยืนยันค่าจอด'],alt:['왓 람쁭 앞 주차장은 이용 가능 여부와 요금을 먼저 확인해요.','Check access and rates before parking in front of Wat Ram Poeng.','สอบถามก่อนว่าใช้ลานหน้าวัดร่ำเปิงได้ไหมและคิดค่าจอดเท่าไร']};
 }
-function pkBody(k,r){
+function pkBody(k,r,inline=false,onPage=false,alternative=false){
  const v=pkInfo(k,r),service=k==='budgetcatcher'||k==='shell',alt=v.backup,walk=r&&pkShared(r),soft=k==='village'||(k==='22'&&r?.mode!=='drive')||(walk&&k==='lansieow');
  const jump=(url,text,ico='arrow',primary=false)=>link(url,text,ico,'btn pkAction'+(primary?' pkMain':''));
- let actions='';
- if(v.lot)actions+=jump(pkDirections(v.lot),T('주차장 길찾기','Drive to lot','นำทางไปลานจอด'),'compass',true);
+ const drive=alternative||navKey(r)===k,controls=alternative?navPair(k,v.lot):drive&&!inline?navControls(r,false):'';
+ let actions='',more='';
+ if(drive){
+  if(v.lot)actions+=navWalkFromLot(k,v.lot);
+ }else if(walk){
+  const from=({'3_stroll':'khao_ngai','3_pizza':'baan_kang_wat','5_cake1':'ginger'})[r.id]||'villa_vadee';
+  actions+=jump(dir(k,from,'walk'),T('도보 길찾기','Walking route','เส้นทางเดิน'),'walk',true)
+ }else if(v.lot)actions+=jump(pkDirections(v.lot),T('주차장 길찾기','Drive to lot','นำทางไปลานจอด'),'compass',true);
  else if(k==='village')actions+=jump(dir('villa_vadee'),T('숙소 길찾기','Drive to villa','ไปที่พัก'),'home',true);
  else if(soft)actions+=jump(dir(k,k==='22'?'baan_kang_wat':'khao_ngai','walk'),T('도보 길찾기','Walking route','เส้นทางเดิน'),'walk',true);
  else if(k==='budgetcatcher'&&r?.id==='2_rental')actions+=jump(dir(k,'03','walk'),T('사무소까지 도보','Walk to office','เดินไปสำนักงาน'),'walk',true);
  else actions+=jump(dir(k),k==='budgetcatcher'?T('반납지 길찾기','Return office','นำทางไปคืนรถ'):k==='shell'?T('주유소 길찾기','Fuel station','ไปปั๊มน้ำมัน'):T('방문지 길찾기','Drive to venue','ไปสถานที่'),'compass',true);
- if(alt)actions+=jump(pkDirections(alt),k==='baan_kang_wat'?T('유료 대안','Paid backup','ลานเสียเงิน'):k==='village'?T('낮 주차 대안','Daytime lot','ลานตอนกลางวัน'):T('야외 주차장','Outdoor lot','ลานกลางแจ้ง'),'pin');
- if(k==='shell')actions+=jump(dir('ptt_cmu'),T('대안 · PTT CMU','Backup · PTT CMU','สำรอง · ปตท. มช.'),'pin');
+ if(alt&&drive)more+=navExtra(k,alt,k==='baan_kang_wat'?T('만차 시 · 유료 주차장','If full · Paid lot','ถ้าเต็ม · ลานเสียเงิน'):T('만차 시 · 야외 주차장','If full · Outdoor lot','ถ้าเต็ม · ลานกลางแจ้ง'));
+ else if(alt&&!walk)actions+=jump(pkDirections(alt),k==='baan_kang_wat'?T('유료 대안','Paid backup','ลานเสียเงิน'):k==='village'?T('낮 주차 대안','Daytime lot','ลานตอนกลางวัน'):T('야외 주차장','Outdoor lot','ลานกลางแจ้ง'),'pin');
+ if(k==='shell'&&drive)more+=navExtra('ptt_cmu',null,T('대안 주유소 · PTT CMU','Backup station · PTT CMU','ปั๊มสำรอง · ปตท. มช.'));
+ else if(k==='shell')actions+=jump(dir('ptt_cmu'),T('대안 · PTT CMU','Backup · PTT CMU','สำรอง · ปตท. มช.'),'pin');
+ if(onPage)actions+=gLinks(k);
  if(v.tel)actions+=jump('tel:'+v.tel,T('전화','Call','โทร'),'phone');
  if(!service&&!soft&&!v.lot&&!alt){
   const near=PLACES[k].TH+', Chiang Mai, Thailand';
   actions+=jump('https://www.google.com/maps/search/?'+new URLSearchParams({api:'1',query:'ที่จอดรถใกล้ '+near}),T('주변 주차장 검색','Find parking nearby','หาที่จอดใกล้เคียง'),'search')
  }
- if(r&&['3_eat1','3_eat2'].includes(r.id))actions+=jump(dir('03'),T('저녁 후 S17 복귀','Back to S17','กลับ S17'),'home');
+ if(r&&['3_eat1','3_eat2'].includes(r.id))more+=navExtra('03',null,T('저녁 후 S17 복귀','Back to S17','กลับ S17'));
  const log=r&&!service&&!walk?'<button type="button" class="pkFee" onclick="pkFeeEntry(\''+k+'\')">'+icon('plus',14)+T('주차비 기록','Log parking','บันทึกค่าจอด')+'</button>':'';
  const named=v.lot||alt;
  const sign=named?'<div class="pkSign">'+icon('pin',14)+'<span>'+(v.lot?T('주차장','Car park','ที่จอดรถ'):T('예비','Backup','สำรอง'))+' · '+esc(T(...named.name))+'</span></div>':'';
@@ -1959,14 +2038,14 @@ function pkBody(k,r){
   '<div class="pkHow">'+esc(T(...v.how))+'</div>'+
   '<div class="pkRate">'+(service?icon('info',15):icon('wallet',15))+'<span>'+esc(T(...v.fee))+'</span></div>'+
   '<div class="pkAlt">'+esc(T(...v.alt))+'</div>'+sign+
-  '<div class="pkBtns">'+actions+'</div><div class="pkLast">'+pkSources(v)+log+'</div></div>';
+  controls+(actions?'<div class="pkBtns">'+actions+'</div>':'')+more+'<div class="pkLast">'+pkSources(v)+log+'</div></div>';
 }
-function pkByKey(k,r=null){
+function pkByKey(k,r=null,inline=false,alternative=false){
  if(!PK[k])return '';
  const walk=r&&pkShared(r);
- return '<details class="pkNote" data-park="'+k+'"><summary>'+pkIcon()+'<span>'+esc(walk||pkType(k)+' · '+T(...pkInfo(k,r).label))+'</span>'+icon('chevron',15)+'</summary>'+pkBody(k,r)+'</details>';
+ return '<details class="pkNote" data-park="'+k+'"><summary>'+pkIcon()+'<span>'+esc(walk||pkType(k)+' · '+T(...pkInfo(k,r).label))+'</span>'+icon('chevron',15)+'</summary>'+pkBody(k,r,inline,false,alternative)+'</details>';
 }
-function pkInline(r){return pkByKey(pkKey(r),r)}
+function pkInline(r,inline=false){return pkByKey(pkKey(r),r,inline)}
 function pkIntro(day){
  const v=[
  T('인수할 때 반납 위치를 확인해요. 마지막에는 S17에 차를 두고 저녁을 먹으러 가요.','Check the return bay at pickup. Leave the car at S17 before dinner.','ถามจุดคืนรถตอนรับรถ กลับมาจอดที่ S17 ก่อนมื้อเย็น'),
@@ -1989,9 +2068,9 @@ function parkingScreen(){
   if(k==='ginger')extras=rows.filter(x=>x.id==='5_cake1'&&pkShared(x));
   if(k==='villa_vadee')extras=rows.filter(x=>x.pid==='village'&&pkShared(x));
   return '<article class="card pkItem" data-park="'+k+'"><div class="pkAt"><time>'+tmin(r.start)+'</time><span>'+esc(T(...v.label))+'</span>'+(r.status==='done'?icon('check',17):'')+'</div>'+
-   '<h3>'+esc(name)+'</h3><div class="pkLocal" lang="'+(S.lang==='TH'?'en':'th')+'">'+esc(local)+'</div>'+pkBody(k,r)+extras.map(x=>'<div class="pkWalk">'+icon('walk',16)+'<div><b>'+tmin(x.start)+' · '+esc(x.title)+'</b><div>'+esc(pkShared(x))+'</div>'+link(dir(x.pid,k,'walk'),T('도보 길찾기','Walking route','เส้นทางเดิน'),'walk','btn pkAction')+'</div></div>').join('')+'</article>'
+   '<h3>'+esc(name)+'</h3><div class="pkLocal" lang="'+(S.lang==='TH'?'en':'th')+'">'+esc(local)+'</div>'+pkBody(k,r,false,true)+extras.map(x=>'<div class="pkWalk">'+icon('walk',16)+'<div><b>'+tmin(x.start)+' · '+esc(x.title)+'</b><div>'+esc(pkShared(x))+'</div>'+link(dir(x.pid,k,'walk'),T('도보 길찾기','Walking route','เส้นทางเดิน'),'walk','btn pkAction')+'</div></div>').join('')+'</article>'
  };
- const tip=T('주차장 길찾기는 주차장 핀으로, 방문지 길찾기는 매장이나 숙소로 연결돼요. 요금은 입구 안내를 우선하세요.','“Drive to lot” uses a parking pin. “Drive to venue” uses the destination. Check posted rates.','ปุ่มไปลานจอดใช้หมุดลานจอด ปุ่มไปสถานที่ใช้หมุดร้านหรือที่พัก ยึดราคาที่ป้ายทางเข้า');
+ const tip=navHint()+' '+T('주차장 내비는 주차장으로, 내비 시작은 방문지로 연결돼요. 요금은 현장 안내를 확인하세요.','Drive to lot targets the car park. Navigate targets the venue. Check posted rates.','ปุ่มไปที่จอดรถใช้หมุดลานจอด ส่วนเริ่มนำทางใช้หมุดสถานที่ ดูราคาที่ป้ายทางเข้า');
  return '<section class="pkPage"><div class="pkHero"><div class="pkTop"><div><div class="eyebrow">'+esc(dayStr(d))+'</div><h2>'+T('오늘의 주차 안내','Parking plan','แผนจอดรถ')+'</h2></div><button class="btn" onclick="go(\'maps\')">'+icon('map',16)+T('동선 보기','Route','เส้นทาง')+'</button></div>'+
  '<p>'+esc(pkIntro(d))+'</p></div>'+
  (group.length?'<div class="pkHelp">'+icon('info',16)+'<span>'+tip+'</span></div>':'')+
@@ -2025,7 +2104,7 @@ function gCard({k,r,idea}){
  return '<article class="gdCard card gd-'+v.kind+'" data-place="'+k+'">'+
  '<div class="gdMeta"><span>'+icon(gModes[v.kind],16)+gLabel(v.kind)+'</span>'+(idea?'<em>'+T('후보','Suggestion','ตัวเลือก')+'</em>':'')+(r?'<time>'+time+'</time>':'')+'</div>'+
  '<h3>'+esc(gName(k))+'</h3>'+(alias!==gName(k)?'<div class="gdAlt" lang="'+(S.lang==='TH'?'en':'th')+'">'+esc(alias)+'</div>':'')+
- (idea&&r?'<div class="gdFor">'+esc(r.title)+'</div>':'')+gBody(k)+(r?(r.id==='2_coffee'&&k==='saruda'?'':pkInline(r)):pkByKey(k))+
+ (idea&&r?'<div class="gdFor">'+esc(r.title)+'</div>':'')+gBody(k)+(r?(r.id==='2_coffee'&&k==='saruda'?'':pkInline(r)):pkByKey(k,null,false,S.day>=2&&S.day<=5&&!(S.day===3&&k==='ginger')))+
  '<div class="gdFoot">'+gLinks(k)+gSources(k)+'</div></article>';
 }
 function nightPanel(){
@@ -2143,6 +2222,7 @@ function schedule(){
  <section class="card budget"><div class="spread"><b>${T('하루 예상 경비 · 2인','Day estimate · 2 people','ประมาณการ 2 คน')}</b><button class="textbtn" onclick="mnScope=S.day;go('money')">${icon('wallet',18)}</button></div><h2>฿${num(cost)} <small>≈ ₩${num(Math.round(cost*mnState().rate))}</small></h2><p class="muted small">${T('항공권·숙박비·렌트 기본료 제외','Excludes flights, lodging & car rental','ไม่รวมตั๋วเครื่องบิน ที่พัก ค่าเช่ารถ')}</p></section>
  </aside><section class="card timeline"><div class="spread wrap"><b>${dayStr(d)} · ICT</b><div class="row"><span class="muted small">${done} / ${rows.filter(r=>r.status!=='skip').length}</span>${d&&d!==8?`<button class="textbtn" onclick="delayBox()">${icon('clock',15)}${T('시간 조정','Adjust','ปรับเวลา')}</button>`:''}</div></div>
  <div class="progress"><i style="width:${done/Math.max(1,rows.filter(r=>r.status!=='skip').length)*100}%"></i></div>
+ ${rows.some(navKey)?'<div class="navHint">'+icon('info',15)+'<span>'+navHint()+'</span></div>':''}
  ${rows.map((r,i)=>rowHtml(r,i,now?.id)).join('')}
  ${d===0?nightPanel():''}
  <div class="spread pageBtns"><button class="btn" onclick="go('plan',S.day-1)" ${d===0?'disabled':''}>${icon('back',15)} ${T('이전 날','Previous','ก่อนหน้า')}</button><button class="btn" onclick="go('plan',S.day+1)" ${d===8?'disabled':''}>${T('다음 날','Next','ถัดไป')} ${icon('chevron',15)}</button></div></section></div>`
