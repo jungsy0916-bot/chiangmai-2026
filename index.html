@@ -2019,7 +2019,7 @@ const fxNames=s=>Object.fromEntries(['KO','EN','TH'].map((l,i)=>[l,s.split('|')[
 for(const [id,[kind,zone,coords,placeId,hours,display,shortTitle,name,main,pick,tel,ref]] of Object.entries(fxLocations)){
  const names=fxNames(name);
  const url='https://www.google.com/maps/search/?'+new URLSearchParams({api:'1',query:placeId?names.EN+', Chiang Mai, Thailand':coords.join(','),...(placeId?{query_place_id:placeId}:{})});
- PLACES[id]={...names,zone,coords,placeId,hours,url,cat:'backup',tags:[kind],meta:fxNames(main.split('|').map(t=>t+(display?' · '+display:'')).join('|'))};
+ PLACES[id]={...names,zone,coords,placeId,hours,url,cashPhone:tel,cashSource:ref,cat:'backup',tags:[kind],meta:fxNames(main.split('|').map(t=>t+(display?' · '+display:'')).join('|'))};
  guides[id]={kind:'ops',main:main.split('|'),pick:pick.split('|'),refs:[[ref?(kind==='fx'?'Exchange':'Info'):'Google Maps',ref||url]],review:false};
 }
 
@@ -2084,15 +2084,15 @@ function fxExtraTools(){
  return '<div class="fxTools">'+(fxMode==='fx'?'<button class="textbtn" onclick="fxOpenCalc()">'+icon('wallet',16)+T('달러 계산기','USD calculator','คำนวณเงิน')+'</button>'+link(fxOfficial,T('공식 환율','Rates','ดูเรท'),'arrow','textbtn'):'<button class="textbtn" onclick="fxOpenMore()">'+icon('book',16)+T('ExK 인출 · 태국어','ExK & Thai phrases','วิธีใช้ ExK')+'</button>')+'</div>'
 }
 function fxDetails(s){
- const k=s.pid,p=PLACES[k],v=fxLocations[k],i=mpSelected;
+ const k=s.pid,p=PLACES[k],i=mpSelected;
  const info=(k==='cnxAtm'||k.startsWith('soi'))?T('지도에서 위치 확인','Check location','ดูตำแหน่ง'):T('구글 지도','Google Maps','Google Maps');
  return '<div class="fxCard"><div class="fxMeta"><b>'+(i+1)+' · '+fxKind(k)+'</b><span>'+fxDistance(k)+'</span></div>'+
   '<h3>'+esc(mpName(s))+'</h3><div class="fxLocal">'+esc(S.lang==='TH'?p.EN:p.TH)+'</div>'+
   '<div class="fxTime">'+icon('clock',15)+'<b>'+fxHours(k)+'</b></div><div>'+esc(T(...guides[k].main))+'</div><p>'+esc(T(...guides[k].pick))+'</p>'+
   '<div class="fxLinks">'+link(p.url,info,'pin','btn primary')+link(dir(k,null,'walk'),T('도보 길찾기','Walk there','เดินไป'),'walk')+
-  (v[9]?link('tel:'+v[9],T('전화','Call','โทร'),'phone'):'')+'</div>'+
+  (/^\+66\d{8,9}$/.test(p.cashPhone)?link('tel:'+p.cashPhone,T('전화','Call','โทร'),'phone'):'')+'</div>'+
   (k==='cnxAtm'?'<button class="textbtn" onclick="fxAirport()">'+icon('plane',15)+T('입국·그랩 승차 안내','Arrivals & Grab','ขาเข้าและจุดรับ Grab')+'</button>':'')+
-  (v[10]?'<div class="fxRef">'+link(v[10],T('참고 자료','Reference','ที่มา'),'arrow','textbtn')+'</div>':'')+'</div>'
+  (p.cashSource?'<div class="fxRef">'+link(p.cashSource,T('참고 자료','Reference','ที่มา'),'arrow','textbtn')+'</div>':'')+'</div>'
 }
 function fxList(){
  return mpItems.map((s,i)=>{
