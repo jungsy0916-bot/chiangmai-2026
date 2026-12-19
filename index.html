@@ -665,6 +665,20 @@ html:lang(th) .gdFacts div{grid-template-columns:90px minmax(0,1fr)}
 @media(max-width:700px){.nbGrid{grid-template-columns:1fr;gap:12px}.nbLead{padding:12px 17px 17px}.nbLead .nbPair{width:100%}.nbLead h3{font-size:19px}.nbBar button,.nbFilters button{font-size:13px;gap:4px}.nbBar b{font-size:11px}.nbBar button:first-child{flex:.78}.nbCaption{font-size:10px;letter-spacing:.05em}.nbCard h3{font-size:18px}}
 @media(max-width:405px){.nbBar button:first-child svg,html:not(:lang(ko)) .nbBar b{display:none}.nbBar button,.nbFilters button{font-size:12px;padding-inline:1px}.nbActions .btn{font-size:12px}.nbNote{font-size:12px}.nbLead p{font-size:13px}.nbLead .nbBack{font-size:12px}.nbBar button:first-child{flex:.7}}
 @media(hover:hover){.nbBar button:hover,.nbFilters button:hover{box-shadow:inset 0 0 0 1px var(--green)}.nbBack:hover{text-decoration:underline}}
+.nbPanel{width:100%;min-width:0}.nbFilters{margin:0 0 9px}.nbStrip{display:flex;gap:7px;margin:0 0 10px}.nbStrip select{min-width:0;border-radius:12px;padding:8px;background:var(--paper);border:1px solid #cad8cf;flex:1;font-weight:650;font-size:14px}.nbStrip button{padding:7px 13px}
+.nbCanvas{border:1px solid #cbd9cc;overflow:hidden;border-radius:18px;background:#edf1e5;position:relative;isolation:isolate}
+.nbSketch{max-width:426px;position:relative;margin:auto}.nbSketch svg{display:block;width:100%}.nbSketch small{color:#4c675e;position:absolute;bottom:3%;left:5%;font-size:11px}
+.nbPlot{position:absolute;transform:translate(-50%,-50%)}.nbDot,.nbType i{background:var(--green);color:white;border-radius:50%;font-style:normal;font-weight:750;line-height:1;display:inline-grid;place-items:center;vertical-align:middle;font-variant-numeric:tabular-nums}
+.nbDot{width:clamp(24px,7.8vw,32px);height:clamp(24px,7.8vw,32px);border:2px solid white;box-shadow:0 2px 5px #0b3f3b31;font-size:13px}
+.nbDot.store,.store .nbType i{background:#a45923}.nbType i{width:22px;height:22px;font-size:12px}.nbDot[aria-pressed=true],.nbDot:focus-visible{outline:2px solid #123e34;outline-offset:2px}
+.nbHotel{color:#ffebb5;background:#13352e;border:1.5px solid white;display:grid;place-items:center;border-radius:9px;font-size:12px;font-weight:750;width:39px;height:26px;box-shadow:0 2px 4px #123b3040}
+.nbSketch .nbHotel{position:absolute;left:71.8%;top:68%;transform:translate(-50%,-50%)}#nbStreet{height:385px}.nbMk .nbHotel{transform:translate(-6px,1px)}.nbMk .nbDot{width:28px;height:28px}.nbLegend,.nbSelectBtn{display:flex;align-items:center;gap:10px}
+.nbLegend{font-size:12px;font-weight:700;color:var(--green);margin:9px 3px 10px}.nbLegend span+span{color:#994d1d}.nbLegend small{font-size:12px;color:var(--muted);margin-left:auto;font-weight:500}
+.nbSelection{background:#154f43;color:#fffefa;border-radius:16px;padding:14px 16px;margin-bottom:12px}.nbPlace{display:grid;gap:2px}.nbPlace small{color:#e1efe7;font-size:13px}.nbSelectBtn{margin-top:10px;gap:7px}.nbSelectBtn .btn{flex:1;background:transparent;color:white;border-color:#ffffff60;padding:8px}.nbSelectBtn .btn.primary{background:#f8e4b7;border-color:#f8e4b7;color:#173930}
+.nbCard{scroll-margin-top:85px}.nbCard.nbPicked{border-color:#5b927c}.nbLead.nbFollow{padding:12px 15px;margin-bottom:14px;background:#e5eee6;color:var(--ink);border-radius:15px}.nbFollow .nbCaption,.nbFollow .nbBack,.nbFollow p{color:var(--green)}.nbFollow .nbPair{width:100%;background:var(--paper)}.nbFollow details{margin-top:4px}.nbFollow summary{font-weight:700;font-size:14px;cursor:pointer}.nbFollow p{font-size:13px;margin:8px 0}
+.nbCard .nbType{padding:4px 7px 4px 5px}.nbCard .nbWalk{font-size:13px}.nbReturn{width:100%;margin:16px 0 0}#nbMsg{font-size:12px}
+@media(min-width:810px){.nbLayout{display:grid;grid-template-columns:minmax(0, .92fr) minmax(0,1.08fr);align-items:start;gap:18px}.nbLayout .nbGrid{grid-template-columns:minmax(0,1fr)}.nbGuide{position:sticky;top:84px;max-height:calc(100dvh - 96px);overflow:auto;scrollbar-width:thin}.nbNote{margin-top:3px}}
+@media(max-width:365px){.nbStrip select,.nbStrip .btn,.nbLegend small,.nbLegend{font-size:11px}.nbDot{font-size:11px}.nbHotel{width:33px;font-size:11px}.nbType svg{display:none}}
 </style></head><body>
 <header><div class="page" id="bar">
 <button class="brand" onclick="go('today',current())"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#165144"/><circle cx="24" cy="13" r="6" fill="#f7cd87"/><path fill="#efead7" d="M4 23L15 10L26 24L18 20L15 16L10 22L15 20Z"/><path fill="#a7c5ac" d="M17 26L28 16L36 25L29 21L26 23L29 24L25 25Z"/><path fill="none" stroke="#fbe0a1" stroke-width="1.6" stroke-linecap="round" d="M8 27Q17 24 21 28T32 28 M12 31Q15 30 20 32T27 32"/></svg><span><strong>Seyun &amp; Nara</strong><small>Travel journal</small></span></button>
@@ -2988,8 +3002,8 @@ function gSetUrl(t){
   if(t==='maps'&&fxMode){u.searchParams.set('show',fxMode);if(fxFocus)u.searchParams.set('point',fxFocus)}
   if(t==='money'&&fxExpand)u.searchParams.set('tool','usd');
   u.searchParams.delete('area');u.searchParams.delete('hours');if(t==='supper'){u.searchParams.set('tool','supper');if(supperArea!=='all')u.searchParams.set('area',supperArea);if(supperFilter!=='all')u.searchParams.set('hours',supperFilter)}
-  u.searchParams.delete('kind');
-  if(t==='nearby'){u.searchParams.set('tool','nearby');if(nbKind!=='all')u.searchParams.set('kind',nbKind)}
+  u.searchParams.delete('kind');u.searchParams.delete('zone');
+  if(t==='nearby'){u.searchParams.set('tool','nearby');if(nbKind!=='all')u.searchParams.set('kind',nbKind);if(nbZone!=='all')u.searchParams.set('zone',nbZone)}
   if(t==='more')u.searchParams.set('tool','cash');
   history.replaceState(history.state,'',u)
  }catch(e){}
@@ -3074,6 +3088,30 @@ const nbKinds=['all','laundry','store'];
 const nbLabel=k=>({all:T('전체','All','ทั้งหมด'),laundry:T('세탁방','Laundry','ร้านซักผ้า'),store:T('편의점','Stores','ร้านสะดวกซื้อ')})[k];
 const nbIcon=k=>k==='laundry'?'washer':'shop';
 const nbMins=n=>T(n+'분',n+' min',n+' นาที');
+// First two fields position the street markers. The last two spread adjacent labels on the pocket map.
+const nbPins={
+ siri:[18.7950127,98.9708298,'hotel',286,275],
+ neko:[18.7956669,98.9709051,'hotel',286,239],
+ twj:[18.7953796,98.9668227,'nim',159,254],
+ impress:[18.7962369,98.971806,'hotel',325,215],
+ suandok:[18.791738,98.970359,'hotel',276,350],
+ siri2:[18.797688,98.970984,'hotel',309,155],
+ bear:[18.7976525,98.9711754,'hotel',290,192],
+ soi5:[18.798607,98.969020,'nim',218,143],
+ lotus:[18.7975224,98.9663056,'nim',158,181],
+ room:[18.7964353,98.9677788,'nim',191,215],
+ nim24:[18.7983278,98.9703206,'nim',256,158],
+ maid:[18.7976778,98.9662103,'nim',114,171],
+ wh:[18.8008813,98.9626126,'north',26,81],
+ hill:[18.7969344,98.9659496,'nim',116,211],
+ suk:[18.797913,98.9664483,'nim',141,138],
+ one:[18.7990182,98.9671334,'north',174,115],
+ maya:[18.8027599,98.964884,'north',90,23]
+};
+let nbZone='all',nbChosen='',nbMap=null,nbLoad=0;
+const nbZones=['all','hotel','nim','north'];
+const nbZoneName=z=>({all:T('전 지역','All areas','ทุกโซน'),hotel:T('S17 · 시리망칼라잔','S17 · Siri Mangkalajarn','S17 · ศิริมังคลาจารย์'),nim:T('님만 큰길 · 골목','Nimman Rd & sois','ถนนและซอยนิมมานฯ'),north:T('원님만 · 마야 방면','One Nimman · MAYA','วันนิมมาน · เมญ่า')})[z];
+
 const nbItems=[
  {id:'siri',kind:'store',min:2,m:170,q:'7-Eleven QXWC+284',placeId:'ChIJq27kZ4g62jARbb9qVjgOAvQ',
   title:['세븐일레븐 시리망칼라잔점','7-Eleven Sirimangkalajarn','เซเว่นฯ ศิริมังคลาจารย์'],
@@ -3105,11 +3143,35 @@ const nbItems=[
   tip:['님만 소이 5의 차이요 호텔 옆이에요. 카페 거리에서 돌아올 때 들르기 좋아요.','Beside Chaiyo Hotel on Nimman Soi 5. An easy stop on the way back from the cafés.','อยู่ข้างโรงแรมไชโยในซอยนิมมานฯ 5 แวะได้ตอนเดินกลับจากคาเฟ่']},
  {id:'lotus',kind:'store',min:10,m:700,q:'Lotus’s Nimman 22/3',placeId:'ChIJk66QAmM62jARgoCflNfu4ps',tel:'+66626057828',
   title:['로터스 고 프레시 님만점','Lotus’s Go Fresh Nimman','โลตัส โก เฟรช นิมมานฯ'],loc:'22/3 Nimmanahaeminda Rd',
-  tip:['님만 큰길에 있는 작은 마트예요. 식료품과 생활용품을 함께 살 때 좋아요.','A small supermarket on Nimman Road for groceries and household essentials.','มินิซูเปอร์มาร์เก็ตบนถนนนิมมานฯ มีทั้งของกินและของใช้ประจำวัน']}
-].map(p=>({...p,url:'https://www.google.com/maps/search/?'+new URLSearchParams({api:'1',query:p.q+' Chiang Mai',query_place_id:p.placeId})}));
-function nbGo(kind='all'){nbKind=kind;go('nearby')}
+  tip:['님만 큰길에 있는 작은 마트예요. 식료품과 생활용품을 함께 살 때 좋아요.','A small supermarket on Nimman Road for groceries and household essentials.','มินิซูเปอร์มาร์เก็ตบนถนนนิมมานฯ มีทั้งของกินและของใช้ประจำวัน']},
+ {id:'room',kind:'laundry',min:6,m:400,q:'Laundry room Nimman Soi 13',placeId:'ChIJY-LVTAA72jARl1ae3NjG_Ko',
+  title:['런드리 룸 · 님만 소이 13','Laundry room · Nimman Soi 13','Laundry room · นิมมานฯ ซอย 13'],loc:'Nimmanhaemin Soi 13 · QXW9+H39',
+  tip:['소이 13 안쪽의 셀프 세탁방이에요. 13kg·18kg 세탁기와 동전 교환기를 이용했다는 후기가 있어요. 현금을 챙기세요.','A self-service stop on Soi 13. Visitors report 13 kg and 18 kg washers and a coin changer. Bring cash.','ร้านสะดวกซักในซอย 13 รีวิวระบุว่ามีเครื่องซัก 13 และ 18 กก. กับตู้แลกเหรียญ เตรียมเงินสดไปด้วย']},
+ {id:'nim24',kind:'laundry',min:8,m:600,q:'nimman24laundry',placeId:'ChIJU5H4JAA72jARCWZoOngjpm8',hours:null,tel:'+66631043286',
+  title:['nimman24laundry · 소이 5','nimman24laundry · Soi 5','nimman24laundry · ซอย 5'],loc:'26/3 Nimmanhaemin Soi 5',
+  tip:['소이 5 동쪽 끝에 있어요. 지폐를 동전으로 바꾸고 세제도 살 수 있어요. 늦게 갈 땐 먼저 전화하세요.','At the east end of Soi 5. Coin changer and detergent available. Call before going late.','อยู่ฝั่งตะวันออกของซอย 5 มีตู้แลกเหรียญและขายน้ำยาซักผ้า ถ้าไปดึกควรโทรถามก่อน']},
+ {id:'maid',kind:'laundry',min:10,m:750,q:'Maid Pro Wash and Dry Laundry',placeId:'ChIJvzSrSjA72jARa5eIn_qmHqY',
+  title:['메이드 프로 워시 앤 드라이','Maid Pro Wash and Dry','Maid Pro Wash and Dry'],loc:'The Empire Nimman · 22/3 Nimmanahaeminda Rd',
+  tip:['로터스 고 프레시와 같은 번지예요. 세탁하는 동안 장보기 좋아요. 동전·QR 결제가 가능하고 교환기도 있어요.','Shares an address with Lotus’s Go Fresh. Pick up groceries while your wash runs. Coins, QR and a change machine.','อยู่ที่เดียวกับโลตัส โก เฟรช แวะซื้อของระหว่างซักได้ จ่ายด้วยเหรียญหรือ QR มีตู้แลกเหรียญ']},
+ {id:'wh',kind:'laundry',min:19,m:1400,q:'Wash Happens Nimman',placeId:'ChIJh3CVkT472jARFazx7xRUIHc',tel:'+66656955585',
+  title:['워시 해픈스 님만','Wash Happens Nimman','ร้านซักผ้า Wash Happens นิมมาน'],loc:'26 Huay Kaew Soi 2',
+  tip:['마야 서쪽 후웨이깨우 소이 2에 있는 셀프 세탁·건조 매장이에요. 주차가 편했다는 후기가 있어요.','Self-service washers and dryers on Huay Kaew Soi 2, west of MAYA. Visitors mention convenient parking.','ร้านซักอบบริการตนเองในซอยห้วยแก้ว 2 ฝั่งตะวันตกของเมญ่า รีวิวบอกว่าจอดรถสะดวก']},
+ {id:'hill',kind:'store',min:8,m:600,q:'7-Eleven Nimman Road Hillside',placeId:'ChIJpQ7kVGI62jARxiLkdqOBy3I',
+  title:['세븐일레븐 힐사이드 2 인근','7-Eleven near Hillside 2','เซเว่นฯ ใกล้ฮิลล์ไซด์ 2'],loc:'Nimmanahaeminda Rd · Hillside 2',
+  tip:['소이 17에서 님만 큰길로 나와 북쪽으로 걷다 보면 나와요.','Follow Soi 17 to Nimman Road and head north toward Hillside 2.','เดินตามซอย 17 ออกถนนนิมมานฯ แล้วไปทางเหนือแถวฮิลล์ไซด์ 2']},
+ {id:'suk',kind:'store',min:10,m:750,q:'7-Eleven Nimmanhaemin Sukkasem',placeId:'ChIJr87xSGI62jARDw3L9mFhv0M',
+  title:['세븐일레븐 수까셈 교차로','7-Eleven · Sukkasem junction','เซเว่นฯ แยกสุขเกษม'],loc:'Nimmanhaemin – Sukkasem Rd',
+  tip:['님만 큰길과 수까셈 로드가 만나는 곳이에요. 더 엠파이어 님만 인근이에요.','At the junction of Nimman and Sukkasem roads near The Empire Nimman.','บริเวณแยกถนนนิมมานฯ กับถนนสุขเกษม ใกล้ดิ เอ็มไพร์ นิมมาน']},
+ {id:'one',kind:'store',min:12,m:850,q:'7-Eleven 15/1 Nimmanahaeminda Rd',placeId:'ChIJP5_fKwA72jARExc4Q6CXlls',
+  title:['세븐일레븐 원님만 남쪽','7-Eleven south of One Nimman','เซเว่นฯ ทางใต้ของวันนิมมาน'],loc:'15/1 Nimmanahaeminda Rd',
+  tip:['원님만에서 호텔로 내려오는 길에 들르기 좋은 큰길 매장이에요. 15/1은 건물 번지예요.','On the main road heading south from One Nimman. Look for building number 15/1.','อยู่บนถนนใหญ่ฝั่งใต้ของวันนิมมาน มองหาอาคารเลขที่ 15/1 ระหว่างกลับโรงแรม']},
+ {id:'maya',kind:'store',min:20,m:1500,q:'7-Eleven 231/12 Huay Kaew',placeId:'ChIJ9UaG4WA62jARkhDZ37xY0mE',
+  title:['세븐일레븐 폴리테크닉대학 앞','7-Eleven · Polytechnic College','เซเว่นฯ หน้าวิทยาลัยสารพัดช่างเชียงใหม่'],loc:'231/12 Huay Kaew Rd · Hwy 1004',
+  tip:['마야몰에서 서쪽으로 더 가면 나오는 후웨이깨우 로드 지점이에요.','On Huay Kaew Road west of MAYA, by Chiang Mai Polytechnic College.','อยู่บนถนนห้วยแก้ว ทางตะวันตกของเมญ่า หน้าวิทยาลัยสารพัดช่างเชียงใหม่']}
+].sort((a,b)=>a.m-b.m||a.min-b.min).map((p,i)=>({...p,n:i+1,xy:nbPins[p.id].slice(0,2),zone:nbPins[p.id][2],x:nbPins[p.id][3],y:nbPins[p.id][4],url:'https://www.google.com/maps/search/?'+new URLSearchParams({api:'1',query:p.q+' Chiang Mai',query_place_id:p.placeId})}));
+function nbGo(kind='all',zone='all'){nbZone=zone;nbKind=kind;nbChosen='';go('nearby')}
 function nbQuick(){
- return quick(T('S17 주변 세탁방·편의점','Laundry & stores near S17','ร้านซักผ้าและร้านสะดวกซื้อใกล้ S17'),T('호텔에서 도보 2~10분','2–10 min on foot','เดินจากโรงแรม 2–10 นาที'),'washer','nbGo()')
+ return quick(T('S17 주변 세탁방·편의점','Laundry & stores near S17','ร้านซักผ้าและร้านสะดวกซื้อใกล้ S17'),T('님만해민 17곳 · 도보 2~20분','17 stops in Nimman · 2–20 min','17 จุดในนิมมานฯ · เดิน 2–20 นาที'),'washer','nbGo()')
 }
 function nbBar(){
  return `<div class="nbBar"><button onclick="nbGo()">${icon('pin',15)} ${viewName('nearby')}</button>${['laundry','store'].map(k=>`<button onclick="nbGo('${k}')">${icon(nbIcon(k),17)} ${nbLabel(k)} <b>${nbMins(nbItems.find(i=>i.kind===k).min)}</b></button>`).join('')}</div>`
@@ -3121,13 +3183,14 @@ function nbPair(){
  return u.href
 }
 function nbHours(p,m=clock().min){
+ if(p.hours===null)return T('영업시간 전화 확인','Call for hours','โทรเช็กเวลาเปิด');
  if(!p.hours)return T('24시간','24 hours','24 ชม.');
  const [a,b]=p.hours;
  return (m>=a&&m<b?T('영업 중','Open','เปิด'):T('영업 종료','Closed','ปิด'))+' · '+tmin(a)+'–'+tmin(b)
 }
 function nbCard(p){
- return `<article class="card nbCard ${p.kind}" data-nbid="${p.id}">
- <div class="spread wrap"><b class="nbType">${icon(nbIcon(p.kind),16)} ${nbLabel(p.kind)}</b><b class="nbWalk">${icon('walk',16)} ${T('도보 ','','เดิน ')}${nbMins(p.min)} · ${p.m} m</b></div>
+ return `<article tabindex="-1" class="card nbCard ${p.kind}" data-nbid="${p.id}">
+ <div class="spread wrap"><b class="nbType"><i>${p.n}</i> ${icon(nbIcon(p.kind),16)} ${nbLabel(p.kind)}</b><b class="nbWalk">${icon('walk',16)} ${T('도보 ','','เดิน ')}${nbMins(p.min)} · ${p.m} m</b></div>
  <h3>${esc(T(...p.title))}</h3>
  <div class="nbAddress">${p.loc}</div>
  <div class="nbHours">${icon('clock',14)} <span data-nb-hours="${p.id}">${nbHours(p)}</span></div>
@@ -3140,18 +3203,101 @@ function nbUpdate(){
  for(const n of document.querySelectorAll('[data-nb-hours]'))n.textContent=nbHours(nbItems.find(i=>i.id===n.dataset.nbHours));
  const ct=document.getElementById('nbTime');if(ct)ct.textContent=tmin(clock().min)
 }
+function nbMatch(k=nbKind,z=nbZone){
+ return nbItems.filter(p=>(k==='all'||p.kind===k)&&(z==='all'||p.zone===z))
+}
+function nbSetZone(z){
+ nbZone=nbZones.includes(z)?z:'all';nbGo(nbKind,nbZone)
+}
+function nbSelect(id,jump=true){
+ const p=nbMatch().find(i=>i.id===id);if(!p)return;
+ nbChosen=p.id;
+ const a=document.querySelector('.nbSelection');if(!a)return;
+ a.innerHTML=`<div class="nbPlace"><b>${p.n} · ${esc(T(...p.title))}</b><small>${T('S17에서 도보 ','From S17 · ','จาก S17 เดิน ')}${nbMins(p.min)} · ${p.m} m · <span data-nb-hours="${p.id}">${nbHours(p)}</span></small></div>
+ <div class="nbSelectBtn"><button class="btn" onclick="nbFind('${p.id}')">${T('상세 보기','Details','ดูข้อมูล')}</button>${link(supperRoute(p,'walking'),T('S17 출발','From S17','จาก S17'),'walk','btn primary')}</div>`;
+ for(const e of document.querySelectorAll('[data-nb-pin]'))e.setAttribute('aria-pressed',e.dataset.nbPin===id);
+ for(const e of document.querySelectorAll('.nbCard'))e.classList.toggle('nbPicked',e.dataset.nbid===id);
+ if(jump&&a.getBoundingClientRect().bottom>innerHeight-80)a.scrollIntoView({block:'center'})
+}
+function nbFind(id){
+ const el=document.querySelector('[data-nbid="'+id+'"]');if(el){el.focus({preventScroll:true});el.scrollIntoView({block:'start'})}
+}
+function nbMarkers(p){
+ return `<button class="nbDot ${p.kind}" data-nb-pin="${p.id}" aria-pressed="${p.id===nbChosen}" title="${esc(T(...p.title))}" aria-label="${p.n} · ${esc(T(...p.title))}" onclick="nbSelect('${p.id}')">${p.n}</button>`
+}
+function nbSketch(){
+ return `<div class="nbSketch" id="nbSketch">
+ <svg viewBox="0 0 350 378" width="100%" aria-hidden="true">
+ <defs><pattern id="nbHatch" width="50" height="50" patternTransform="rotate(20)" patternUnits="userSpaceOnUse"><path d="M0 0H50M0 0V50" stroke="#fff" opacity=".4" stroke-width="3" fill="none"/></pattern></defs>
+ <rect width="350" height="378" fill="#edf1e5"/><rect width="350" height="378" fill="url(#nbHatch)"/>
+ <path d="M203 35l47 17-17 39-44-16Z M5 276l47 18-28 61 -24-4Z M298 288l55-9v87l-37-3Z" fill="#d3e6cf"/>
+ <g stroke="#fffefa" stroke-width="8" fill="none">
+ <path d="M0 0L181 69L350 94M194 66L64 351" stroke-width="13"/>
+ <path d="M272 81L288 183L286 263L270 378M100 247L203 256L286 271M127 206L210 223M153 145L257 157M286 240L350 232M288 221L350 215M90 21L26 81"/>
+ </g>
+ <g fill="#4a6b61" font-size="11" font-weight="650">
+ <text x="13" y="131">NIMMAN</text><text x="13" y="146" font-weight="500">Chiang Mai</text>
+ <text x="196" y="30">MAYA</text><text x="208" y="85">One Nimman</text>
+ <text x="32" y="242" transform="rotate(-65 32 242)">Nimman Rd</text>
+ <text x="211" y="125">Soi 5</text><text x="213" y="223">Soi 13</text><text x="170" y="284">Soi 17</text>
+ <text transform="translate(302 345) rotate(-82)" font-size="10">Siri Mangkalajarn</text>
+ <text x="327" y="22" text-anchor="middle">N</text><path d="M327 27L321 43L327 39L333 43Z" fill="#41665a"/>
+ </g>
+ ${nbMatch().map(p=>`<path stroke="${p.kind==='store'?'#ad642c':'#166353'}" stroke-width="1.4" d="M${p.x} ${p.y}L${24+(p.xy[1]-98.9626)*31600} ${23+(18.80276-p.xy[0])*30000}"/>`).join('')}
+ </svg>
+ <span class="nbHotel">S17</span>
+ ${nbMatch().map(p=>`<div class="nbPlot" style="left:${100*p.x/350}%;top:${100*p.y/378}%">${nbMarkers(p)}</div>`).join('')}
+ <small>${T('위치 약도 · 축척 생략','Sketch · not to scale','แผนผังโดยประมาณ')}</small>
+ </div>`
+}
+function nbDispose(){nbLoad++;if(nbMap){nbMap.remove();nbMap=null}}
+function nbSwap(on,msg=''){
+ nbDispose();const token=nbLoad,h=document.getElementById('nbStreet');if(!h)return;
+ h.hidden=!on;document.getElementById('nbSketch').hidden=on;
+ document.getElementById('nbSwap').textContent=on?T('약도 보기','Sketch','แผนผัง'):T('도로 지도','Street map','แผนที่ถนน');
+ document.getElementById('nbMsg').textContent=msg;
+ if(!on)return;
+ const fail=()=>{if(token===nbLoad)nbSwap(false,T('도로 지도를 불러오지 못해 약도로 표시했어요.','Street map unavailable. Showing sketch.','โหลดแผนที่ไม่ได้ แสดงแผนผังแทน'))};
+ mpLeaflet().then(()=>{
+  if(token!==nbLoad)return;
+  const data=nbMatch(),home=[18.7949618,98.9698081];
+  nbMap=L.map(h,{scrollWheelZoom:false,zoomSnap:.25});
+  nbMap.fitBounds([home,...data.map(p=>p.xy)],{padding:[30,38],maxZoom:17,animate:false});
+  let hits=0,errors=0;
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · © <a href="https://carto.com/attributions">CARTO</a>'})
+   .on('tileload',()=>hits++).on('tileerror',()=>{if(++errors>=4&&!hits)fail()}).addTo(nbMap);
+  setTimeout(()=>{if(!hits)fail()},10000);
+  const mark=(xy,html)=>L.marker(xy,{keyboard:false,icon:L.divIcon({className:'nbMk',html,iconSize:[28,28],iconAnchor:[14,14]})}).addTo(nbMap);
+  mark(home,'<span class="nbHotel">S17</span>');
+  for(const p of data)mark(p.xy,nbMarkers(p)).on('click',()=>nbSelect(p.id))
+ }).catch(fail)
+}
+function nbPanel(){
+ const entries=nbMatch();
+ if(!entries.some(p=>p.id===nbChosen))nbChosen=entries[0].id;
+ return `<div class="nbPanel">
+ <div class="nbFilters" role="group" aria-label="${T('종류','Category','ประเภท')}">${nbKinds.map(k=>`<button aria-pressed="${k===nbKind}" data-nb-filter="${k}" onclick="nbGo('${k}',nbZone)">${nbLabel(k)} <span>${nbMatch(k).length}</span></button>`).join('')}</div>
+ <div class="nbStrip"><select onchange="nbSetZone(this.value)" aria-label="${T('지역','Area','โซน')}">${nbZones.map(z=>`<option value="${z}" ${z===nbZone?'selected':''}>${nbZoneName(z)} (${nbMatch(nbKind,z).length})</option>`).join('')}</select><button id="nbSwap" class="btn" onclick="nbSwap(document.getElementById('nbStreet').hidden)">${T('도로 지도','Street map','แผนที่ถนน')}</button></div>
+ <div class="nbCanvas">
+ ${nbSketch()}<div id="nbStreet" hidden></div></div>
+ <div id="nbMsg" role="status"></div>
+ <div class="nbLegend"><span>● ${nbLabel('laundry')}</span><span>● ${nbLabel('store')}</span><small>${T('번호를 눌러 보세요','Tap a number','แตะหมายเลข')}</small></div>
+ <div class="nbSelection" aria-live="polite"></div></div>`
+}
+
 function nearbyScreen(){
- const filtered=k=>nbItems.filter(p=>k==='all'||p.kind===k);
+
  return `<section class="nbPage">
- <div class="nbLead">
+ <div class="nbLayout"><div class="nbGuide">${nbPanel()}
+ <div class="nbLead nbFollow">
  <div class="spread wrap"><span class="nbCaption">S17 @ NIMMAN · <time id="nbTime">${tmin(clock().min)}</time> ICT</span>${link(dir('03',null,'walk'),T('호텔로 복귀','Back to hotel','กลับโรงแรม'),'home','nbBack')}</div>
- <h3>${T('세븐일레븐 들러서 세탁하러 가기','Stop at 7-Eleven on the way to NEKO','แวะเซเว่นฯ ก่อนไปซักผ้าที่ NEKO')}</h3>
+ <details><summary>${T('세븐일레븐 들러서 세탁하러 가기','Stop at 7-Eleven on the way to NEKO','แวะเซเว่นฯ ก่อนไปซักผ้าที่ NEKO')}</summary>
  <p>${T('소이 17을 따라 약 100m 가서 시리망칼라잔 로드로 좌회전하세요. 세븐일레븐을 지나 소이 5로 우회전하면 NEKO가 보여요.','Walk about 100 m along Soi 17. Turn left onto Siri Mangkalajarn Road, pass 7-Eleven and turn right into Soi 5 for NEKO.','เดินตามซอย 17 ประมาณ 100 ม. เลี้ยวซ้ายเข้าถนนศิริมังคลาจารย์ ผ่านเซเว่นฯ แล้วเลี้ยวขวาเข้าซอย 5 จะเจอ NEKO')}</p>
  ${link(nbPair(),'S17 → 7-Eleven → NEKO','walk','btn nbPair')}
- </div>
- <div class="nbFilters" role="group" aria-label="${T('종류','Category','ประเภท')}">${nbKinds.map(k=>`<button aria-pressed="${k===nbKind}" data-nb-filter="${k}" onclick="nbGo('${k}')">${nbLabel(k)} <span>${filtered(k).length}</span></button>`).join('')}</div>
- <div class="nbNote">${T('S17에서 걷는 거리순 · 요금은 이용 후기 기준이에요.','By walking distance from S17. Prices are from reviews.','เรียงตามระยะเดินจาก S17 ราคาอ้างอิงจากรีวิว')}</div>
- <div class="nbGrid">${filtered(nbKind).map(nbCard).join('')}</div>
+ </details></div></div>
+ <div> <div class="nbNote">${T('S17에서 걷는 거리순 · 요금은 이용 후기 기준이에요.','By walking distance from S17. Prices are from reviews.','เรียงตามระยะเดินจาก S17 ราคาอ้างอิงจากรีวิว')}</div>
+ <div class="nbGrid">${nbMatch().map(nbCard).join('')}</div>
+ <button class="btn nbReturn" onclick="window.scrollTo(0,0)">${icon('map',17)} ${T('위치 지도로 돌아가기','Back to location map','กลับไปดูแผนที่')}</button></div></div>
  <p class="nbFoot">${T('2026.12.20 구글 지도 도보 경로와 매장 등록 시간 기준이에요. 현장 상황과 세탁 코스에 따라 시간과 요금이 달라질 수 있어요. 길찾기는 인터넷 연결이 필요해요.','Google Maps walking estimates and listed hours, 20 Dec 2026. Hours may change and prices vary by cycle. Directions require internet.','เวลาเดินและเวลาทำการตาม Google Maps วันที่ 20 ธ.ค. 2569 เวลาอาจเปลี่ยนและราคาขึ้นกับโปรแกรมซัก ต้องต่ออินเทอร์เน็ตเพื่อนำทาง')}</p>
  </section>`
 }
@@ -3237,15 +3383,15 @@ async function restore(f){
  finally{const el=document.getElementById('restore');if(el)el.value=''}
 }
 function render(){
- if(lastTab==='maps')mapsClose();if(lastTab==='prep'&&S.tab!=='prep')prClearFiles();
+ if(lastTab==='nearby')nbDispose();if(lastTab==='maps')mapsClose();if(lastTab==='prep'&&S.tab!=='prep')prClearFiles();
  const t=S.tab;lastTab=t;
  document.documentElement.lang=S.lang.toLowerCase();document.title=T('세윤과 나라의 치앙마이','Seyun & Nara in Chiang Mai','เชียงใหม่กับเซยุนและนารา')+' · 19–27 DEC';
  document.querySelector('#langs').innerHTML=['KO','EN','TH'].map((l,i)=>`<button class="${l===S.lang?'on':''}" aria-pressed="${l===S.lang}" onclick="langChange('${l}')">${['한국어','EN','ไทย'][i]}</button>`).join('');
  document.querySelector('#nav').innerHTML=nav();
- let sub=['prep','places','nearby'].includes(t), name=(['plan','guide','parking'].includes(t))?T('여행 일정','Itinerary','แผนเที่ยว'):t==='maps'?(fxMode?fxModeText(fxMode):T('날짜별 동선','Day route','เส้นทางรายวัน')):viewName(t);
- const hdr=['today','money','supper'].includes(t)?'':`<div class="spread pageTitle"><div class="row">${sub?`<button class="textbtn" aria-label="Back" onclick="go('more')">${icon('back',21)}</button>`:''}<h2>${name}</h2></div><span class="eyebrow">DEC 2026</span></div>`;
+ let sub=['prep','places','nearby'].includes(t), name=t==='nearby'?T('님만 세탁방·편의점','Nimman essentials','ซักผ้าและร้านค้า'):(['plan','guide','parking'].includes(t))?T('여행 일정','Itinerary','แผนเที่ยว'):t==='maps'?(fxMode?fxModeText(fxMode):T('날짜별 동선','Day route','เส้นทางรายวัน')):viewName(t);
+ const hdr=['today','money','supper'].includes(t)?'':`<div class="spread pageTitle"><div class="row">${sub?`<button class="textbtn" aria-label="Back" onclick="go('more')">${icon('back',21)}</button>`:''}<h2>${name}</h2></div><span class="eyebrow">${t==="nearby"?"":"DEC 2026"}</span></div>`;
  document.querySelector('#root').innerHTML=(!mem?`<p class="warn">${T('브라우저의 저장 기능이 꺼져 있어요. 닫기 전에 백업하세요.','Storage unavailable. Back up before closing.','ไม่สามารถบันทึกได้ สำรองก่อนปิด')}</p>`:'')+hdr+(t==='maps'?fxFilters():'')+(['plan','maps','guide','parking'].includes(t)&&!fxMode?daysBar(t==='plan'):'')+(['plan','guide','parking'].includes(t)?gSelector():'')+(t==='maps'&&!fxMode?`<div class="spread wrap mapTitle"><h3>${dayHeading(S.day)}</h3><button class="textbtn" onclick="go('plan')">${T('코스 변경','Edit plan','เปลี่ยนแผน')} ${icon('chevron',15)}</button></div>`:'')+({today:startScreen,nearby:nearbyScreen,supper:supperScreen,plan:schedule,guide:guideScreen,parking:parkingScreen,maps:mapsScreen,places:placesScreen,more:more,prep:prepScreen,money:moneyScreen})[t]();
- const init={supper:supperRefresh,maps:mapsInit,places:placesInit,money:moneyInit,prep:prepInit}[t];if(init)init();
+ const init={nearby:()=>nbSelect(nbChosen,false),supper:supperRefresh,maps:mapsInit,places:placesInit,money:moneyInit,prep:prepInit}[t];if(init)init();
  for (let root of document.querySelectorAll('.days,.routeShelf')){const picked=root.querySelector('.on,.sel');if(picked)root.scrollLeft=picked.offsetLeft-root.offsetLeft-(root.clientWidth-picked.clientWidth)/2}
 }
 let tick=clock();
@@ -3258,7 +3404,7 @@ if(S.tab==='maps'&&['fx','atm'].includes(linkedParams.get('show'))){
 const linkedTool=linkedParams.get('tool');
 if(linkedTool==='usd'){S.tab='money';fxExpand=true}
 if(linkedTool==='supper'){S.tab='supper';const a=linkedParams.get('area'),f=linkedParams.get('hours');if(supperAreas.includes(a))supperArea=a;if(supperTimes.includes(f))supperFilter=f}
-if(linkedTool==='nearby'){S.tab='nearby';const k=linkedParams.get('kind');if(nbKinds.includes(k))nbKind=k}
+if(linkedTool==='nearby'){S.tab='nearby';const k=linkedParams.get('kind');if(nbKinds.includes(k))nbKind=k;const z=linkedParams.get('zone');if(nbZones.includes(z))nbZone=z}
 if(linkedTool==='cash')S.tab='more';
 function updateLive(){
  const n=clock();if(tick.date===n.date&&tick.min===n.min)return;
