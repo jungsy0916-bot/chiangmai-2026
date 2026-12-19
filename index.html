@@ -617,6 +617,32 @@ html:lang(th) .gdFacts div{grid-template-columns:90px minmax(0,1fr)}
  #langs button{padding-inline:8px}
 }
 @media(min-width:731px){.supMeal{min-height:70px}.supCard{padding-bottom:10px}}
+.supRegion{margin-bottom:11px}
+.supRegion>.spread{font-size:13px;min-height:39px;margin-bottom:5px}
+.supRegion>.spread b{display:flex;gap:5px;align-items:center}
+.supRegion button{display:flex;gap:6px;align-items:center;justify-content:center;color:var(--muted);font-size:13px;font-weight:650;line-height:1.3}
+.supRegion>.spread button{min-height:38px;padding:0 4px;color:var(--green)}
+.supRegion>.spread button[aria-pressed=true]{text-decoration:underline;text-underline-offset:4px}
+.supRegion button span{font:600 11px/1.1 Arial,sans-serif;min-width:18px;padding:3px;border-radius:10px;background:#e8eee7;color:#45655a}
+.supAreas{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.supAreas button{color:var(--ink);border:1px solid #d9e2d9;background:var(--paper);border-radius:11px;min-height:42px;padding:4px}
+.supAreas button[aria-pressed=true]{background:#dcefe4;border-color:var(--green);box-shadow:0 0 0 1px inset var(--green);color:var(--green)}
+.supAreas button[aria-pressed=true] span{color:white;background:var(--green)}
+.supLegend{margin-top:5px}
+.supWhy{font-size:14px;line-height:1.55;margin:10px 0 0;color:#35594f}
+.supEmpty{grid-column:1 / -1;text-align:center;padding-block:30px}
+.supEmpty h3{margin-bottom:13px}
+.supEmpty .row{justify-content:center}
+@media(max-width:790px){
+ .supAreas{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .supFilters{margin:12px 0 2px}
+ .supFilters button{white-space:nowrap;font-size:clamp(11px,3.35vw,13px)}
+ .supRegion>.spread{margin-bottom:1px}
+ .supRegion{margin-bottom:7px}
+ .supHint{font-size:12px;margin-top:0;margin-bottom:10px}
+}
+@media(max-width:380px){.supAreas button{font-size:12px;gap:3px;padding-inline:2px}.supAreas{gap:4px}.supAreas button span{font-size:10px;min-width:16px}}
+@media (hover:hover){.supAreas button:hover,.supFilters button:hover{border-color:var(--green)}}
 </style></head><body>
 <header><div class="page" id="bar">
 <button class="brand" onclick="go('today',current())"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#165144"/><circle cx="24" cy="13" r="6" fill="#f7cd87"/><path fill="#efead7" d="M4 23L15 10L26 24L18 20L15 16L10 22L15 20Z"/><path fill="#a7c5ac" d="M17 26L28 16L36 25L29 21L26 23L29 24L25 25Z"/><path fill="none" stroke="#fbe0a1" stroke-width="1.6" stroke-linecap="round" d="M8 27Q17 24 21 28T32 28 M12 31Q15 30 20 32T27 32"/></svg><span><strong>Seyun &amp; Nara</strong><small>Travel journal</small></span></button>
@@ -2552,6 +2578,86 @@ const supperRefs={
   "source": "https://chiangmailocal.org/listing/midnight-sticky-rice-and-chicken/",
   "second": "https://www.wongnai.com/restaurants/14568Pn-ข้าวนึ่ง-ไก่ทอดเที่ยงคืน-กำแพงดิน/reviews",
   "url": "https://www.google.com/maps/search/?api=1&query=%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B8%A7%E0%B8%99%E0%B8%B6%E0%B9%88%E0%B8%87-%E0%B9%84%E0%B8%81%E0%B9%88%E0%B8%97%E0%B8%AD%E0%B8%94%E0%B9%80%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%A2%E0%B8%87%E0%B8%84%E0%B8%B7%E0%B8%99+%E0%B8%81%E0%B8%B3%E0%B9%81%E0%B8%9E%E0%B8%87%E0%B8%94%E0%B8%B4%E0%B8%99%2C+139+Kampangdin+Rd%2C+Haiya%2C+Chiang+Mai%2C+Thailand"
+ },
+ "kradong": {
+  "th": "กะเพรากระด้งบ้านฉัน สาขาสวนดอก",
+  "placeId": "ChIJeS-Eb3462jARbKoMcx061DU",
+  "tel": "+66634926583",
+  "source": "https://www.wongnai.com/restaurants/310120CP-กะเพรากระด้งบ้านฉัน-สาขาสวนดอก",
+  "second": "https://www.lemon8-app.com/%40benyathip42/7441036099608232464?region=th",
+  "url": "https://www.google.com/maps/search/?api=1&query=%E0%B8%81%E0%B8%B0%E0%B9%80%E0%B8%9E%E0%B8%A3%E0%B8%B2%E0%B8%81%E0%B8%A3%E0%B8%B0%E0%B8%94%E0%B9%89%E0%B8%87%E0%B8%9A%E0%B9%89%E0%B8%B2%E0%B8%99%E0%B8%89%E0%B8%B1%E0%B8%99+%E0%B8%AA%E0%B8%B2%E0%B8%82%E0%B8%B2%E0%B8%AA%E0%B8%A7%E0%B8%99%E0%B8%94%E0%B8%AD%E0%B8%81%2C+24+Sriwichai+Rd%2C+Su+Thep%2C+Chiang+Mai%2C+Thailand&query_place_id=ChIJeS-Eb3462jARbKoMcx061DU"
+ },
+ "samluang": {
+  "th": "บะหมี่สามเหลือง by จันทร์สอน",
+  "placeId": "ChIJkVLTm3s62jAR38GShZqCcZk",
+  "tel": "+66838667296",
+  "source": "https://www.wongnai.com/reviews/431bb5ff31de40f18fa67f14d27427db",
+  "second": "https://www.ryoiireview.com/restaurant/view/18938",
+  "url": "https://www.google.com/maps/search/?api=1&query=%E0%B8%9A%E0%B8%B0%E0%B8%AB%E0%B8%A1%E0%B8%B5%E0%B9%88%E0%B8%AA%E0%B8%B2%E0%B8%A1%E0%B9%80%E0%B8%AB%E0%B8%A5%E0%B8%B7%E0%B8%AD%E0%B8%87+by+%E0%B8%88%E0%B8%B1%E0%B8%99%E0%B8%97%E0%B8%A3%E0%B9%8C%E0%B8%AA%E0%B8%AD%E0%B8%99%2C+311+Suthep+Rd%2C+Ton+Payom+Market%2C+Chiang+Mai%2C+Thailand&query_place_id=ChIJkVLTm3s62jAR38GShZqCcZk"
+ },
+ "mooyim": {
+  "th": "หมูยิ้ม จิ้มจุ่ม สันติธรรม",
+  "placeId": "ChIJKzyYsPQ62jARc6Nsb4ENJIc",
+  "tel": "+66817166971",
+  "source": "https://www.wongnai.com/restaurants/141083CP-หมูยิ้ม-จิ้มจุ่ม-เชียงใหม่",
+  "second": "https://www.ryoiireview.com/restaurant/view/10098",
+  "url": "https://www.google.com/maps/search/?api=1&query=%E0%B8%AB%E0%B8%A1%E0%B8%B9%E0%B8%A2%E0%B8%B4%E0%B9%89%E0%B8%A1+%E0%B8%88%E0%B8%B4%E0%B9%89%E0%B8%A1%E0%B8%88%E0%B8%B8%E0%B9%88%E0%B8%A1+%E0%B8%AA%E0%B8%B1%E0%B8%99%E0%B8%95%E0%B8%B4%E0%B8%98%E0%B8%A3%E0%B8%A3%E0%B8%A1%2C+5%2F2+Taewan+Rd%2C+Chang+Phueak%2C+Chiang+Mai%2C+Thailand&query_place_id=ChIJKzyYsPQ62jARc6Nsb4ENJIc"
+ },
+ "paper": {
+  "th": "หมี่กระดาษ ตลาดช้างเผือก",
+  "placeId": "ChIJnZL61pY62jARLrpt8g8R4es",
+  "tel": "+66816036614",
+  "source": "https://www.ryoiireview.com/restaurant/view/8961",
+  "second": "https://www.wongnai.com/restaurants/149425NB-หมี่กระดาษ-ตลาดช้างเผือก-รับแต่เงินสด-เจ้าแรก-เจ้าเดียว-ไม่มีสาขา",
+  "url": "https://www.google.com/maps/search/?api=1&query=%E0%B8%AB%E0%B8%A1%E0%B8%B5%E0%B9%88%E0%B8%81%E0%B8%A3%E0%B8%B0%E0%B8%94%E0%B8%B2%E0%B8%A9+%E0%B8%95%E0%B8%A5%E0%B8%B2%E0%B8%94%E0%B8%8A%E0%B9%89%E0%B8%B2%E0%B8%87%E0%B9%80%E0%B8%9C%E0%B8%B7%E0%B8%AD%E0%B8%81%2C+242%2F6+Manee+Nopparat+Rd%2C+Si+Phum%2C+Chiang+Mai%2C+Thailand&query_place_id=ChIJnZL61pY62jARLrpt8g8R4es"
+ },
+ "sukigate": {
+  "th": "สุกี้ช้างเผือก ประตูช้างเผือก",
+  "placeId": "ChIJLZpb1ZY62jARLKcPSve6r0k",
+  "tel": "+66629428874",
+  "source": "https://www.wongnai.com/restaurants/118963ig",
+  "second": "https://www.wongnai.com/reviews/b64864b9f61b4cf690ce8da910dd6ded",
+  "url": "https://www.google.com/maps/search/?api=1&query=%E0%B8%AA%E0%B8%B8%E0%B8%81%E0%B8%B5%E0%B9%89%E0%B8%8A%E0%B9%89%E0%B8%B2%E0%B8%87%E0%B9%80%E0%B8%9C%E0%B8%B7%E0%B8%AD%E0%B8%81+%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%95%E0%B8%B9%E0%B8%8A%E0%B9%89%E0%B8%B2%E0%B8%87%E0%B9%80%E0%B8%9C%E0%B8%B7%E0%B8%AD%E0%B8%81%2C+Chang+Phueak+Gate%2C+Manee+Nopparat+Rd%2C+Chiang+Mai%2C+Thailand&query_place_id=ChIJLZpb1ZY62jARLKcPSve6r0k"
+ },
+ "cowboy": {
+  "th": "ขาหมูช้างเผือก (คาวบอย)",
+  "placeId": "ChIJExs2iUY72jARADpjBgYk6ws",
+  "tel": "+66927947456",
+  "source": "https://www.wongnai.com/restaurants/3975203jG-ขาหมูช้างเผือก-คาวบอย-ช้างเผือก",
+  "second": "",
+  "url": "https://www.google.com/maps/search/?api=1&query=%E0%B8%82%E0%B8%B2%E0%B8%AB%E0%B8%A1%E0%B8%B9%E0%B8%8A%E0%B9%89%E0%B8%B2%E0%B8%87%E0%B9%80%E0%B8%9C%E0%B8%B7%E0%B8%AD%E0%B8%81+%28%E0%B8%84%E0%B8%B2%E0%B8%A7%E0%B8%9A%E0%B8%AD%E0%B8%A2%29%2C+Chang+Phueak+Gate%2C+Manee+Nopparat+Rd%2C+Chiang+Mai%2C+Thailand&query_place_id=ChIJExs2iUY72jARADpjBgYk6ws"
+ },
+ "makham": {
+  "th": "ข้าวต้มบาทเดียว นายมะขาม",
+  "placeId": "ChIJU4FwVrY72jARWpR7894QN_c",
+  "tel": "+66903313773",
+  "source": "https://www.wongnai.com/restaurants/3876109vr-ข้าวต้มบาทเดียวนายมะขาม-ตำบลศรีภูมิ",
+  "second": "https://wanderlog.com/th/place/details/5646070",
+  "url": "https://www.google.com/maps/search/?api=1&query=%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B8%A7%E0%B8%95%E0%B9%89%E0%B8%A1%E0%B8%9A%E0%B8%B2%E0%B8%97%E0%B9%80%E0%B8%94%E0%B8%B5%E0%B8%A2%E0%B8%A7+%E0%B8%99%E0%B8%B2%E0%B8%A2%E0%B8%A1%E0%B8%B0%E0%B8%82%E0%B8%B2%E0%B8%A1%2C+Chang+Phueak+Rd%2C+Si+Phum%2C+Chiang+Mai%2C+Thailand&query_place_id=ChIJU4FwVrY72jARWpR7894QN_c"
+ },
+ "lam": {
+  "th": "ลุงแหลม กลางเวียง ข้าวต้มบาทเดียว",
+  "placeId": "ChIJkbWr_Bc72jARyd3HM5CIUBg",
+  "tel": "+66658089546",
+  "source": "https://www.wongnai.com/restaurants/652032bV-ลุงแหลม-กลางเวียง-ข้าวต้มบาทเดียว",
+  "second": "https://reviewchiangmai.com/laem-sam-lan/",
+  "url": "https://www.google.com/maps/search/?api=1&query=%E0%B8%A5%E0%B8%B8%E0%B8%87%E0%B9%81%E0%B8%AB%E0%B8%A5%E0%B8%A1+%E0%B8%81%E0%B8%A5%E0%B8%B2%E0%B8%87%E0%B9%80%E0%B8%A7%E0%B8%B5%E0%B8%A2%E0%B8%87+%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B8%A7%E0%B8%95%E0%B9%89%E0%B8%A1%E0%B8%9A%E0%B8%B2%E0%B8%97%E0%B9%80%E0%B8%94%E0%B8%B5%E0%B8%A2%E0%B8%A7%2C+68%2F1+Rachadamnoen+Rd%2C+Si+Phum%2C+Chiang+Mai%2C+Thailand&query_place_id=ChIJkbWr_Bc72jARyd3HM5CIUBg"
+ },
+ "bamee": {
+  "th": "บะหมี่เกี๊ยวแมน สาขา 1",
+  "placeId": "ChIJn02Niaw62jARCYO0IVgj168",
+  "tel": "+66638139920",
+  "source": "https://www.wongnai.com/restaurants/10473CO-บะหมี่เกี๊ยวแมน-สาขา-1",
+  "second": "https://www.chiangmaitouring.com/20262-2/",
+  "url": "https://www.google.com/maps/search/?api=1&query=%E0%B8%9A%E0%B8%B0%E0%B8%AB%E0%B8%A1%E0%B8%B5%E0%B9%88%E0%B9%80%E0%B8%81%E0%B8%B5%E0%B9%8A%E0%B8%A2%E0%B8%A7%E0%B9%81%E0%B8%A1%E0%B8%99+%E0%B8%AA%E0%B8%B2%E0%B8%82%E0%B8%B2+1%2C+239+Charoen+Muang+Rd%2C+Wat+Ket%2C+Chiang+Mai%2C+Thailand&query_place_id=ChIJn02Niaw62jARCYO0IVgj168"
+ },
+ "sanpakoi": {
+  "th": "ขนมจีนสันป่าข่อย ตลาดทองคำ",
+  "placeId": null,
+  "tel": "+66613018000",
+  "source": "https://guide.michelin.com/kr/ko/chiang-mai-region/chiang-mai/restaurant/sanpakoi-kanomjeen",
+  "second": "https://www.wongnai.com/restaurants/24931AR",
+  "url": "https://www.google.com/maps/search/?api=1&query=%E0%B8%82%E0%B8%99%E0%B8%A1%E0%B8%88%E0%B8%B5%E0%B8%99%E0%B8%AA%E0%B8%B1%E0%B8%99%E0%B8%9B%E0%B9%88%E0%B8%B2%E0%B8%82%E0%B9%88%E0%B8%AD%E0%B8%A2+%E0%B8%95%E0%B8%A5%E0%B8%B2%E0%B8%94%E0%B8%97%E0%B8%AD%E0%B8%87%E0%B8%84%E0%B8%B3%2C+Thongkam+Market%2C+11+Soi+Thasatoi%2C+Chang+Moi%2C+Chiang+Mai%2C+Thailand"
  }
 };
 const supperData=[
@@ -2595,17 +2701,77 @@ const supperData=[
   hours:['화–토 18:00–01:00 · 일 휴무 · 월 확인','Tue–Sat 18:00–01:00 · Closed Sun · Call Mon','อ.–ส. 18:00–01:00 · หยุดอาทิตย์ · โทรเช็กวันจันทร์'],
   meal:['닭튀김과 찹쌀밥, 북부식 풋고추 딥','Fried chicken, sticky rice and green chilli dip','ไก่ทอด ข้าวเหนียว และน้ำพริกหนุ่ม'],
   order:'ไก่ทอด · ข้าวเหนียว · น้ำพริกหนุ่ม',price:['닭튀김 소 ฿65','Small chicken plate ฿65','ไก่ทอดจานเล็ก ฿65'],
-  note:['나이트바자 남쪽 깜팽딘 로드에 있어요. 찹쌀밥은 따로 주문해요.','South of the Night Bazaar on Kampangdin Rd. Order sticky rice separately.','ถนนกำแพงดิน ทางใต้ของไนท์บาซาร์ สั่งข้าวเหนียวแยกต่างหาก']}
+  note:['나이트바자 남쪽 깜팽딘 로드에 있어요. 찹쌀밥은 따로 주문해요.','South of the Night Bazaar on Kampangdin Rd. Order sticky rice separately.','ถนนกำแพงดิน ทางใต้ของไนท์บาซาร์ สั่งข้าวเหนียวแยกต่างหาก']},
+ {id:'kradong',names:['까프라오 끄라동 반찬 · 수안독점','Kaphrao Kradong · Suan Dok'],zone:'suthep',trip:['900 m','4–8'],car:true,any:true,
+  highlight:['바나나잎을 깐 대나무 쟁반에 바질 덮밥을 푸짐하게 내요.','Basil stir-fry served on a banana-leaf-lined bamboo tray.','กะเพราจัดเต็มในกระด้งรองใบตอง'],
+  meal:['다진 돼지고기 바질 덮밥','Minced pork with holy basil and rice','กะเพราหมูสับราดข้าว'],
+  order:'กะเพราหมูสับราดข้าว เผ็ดน้อย',price:['바질 덮밥 M ฿135','Basil rice M ฿135','กะเพราพร้อมข้าว M ฿135'],
+  note:['왓 수안독 뒤 스리위차이 로드 24번지예요. 위 문구는 덜 맵게 해 달라는 뜻이에요.','24 Sriwichai Road behind Wat Suan Dok. The phrase asks for less chilli.','เลขที่ 24 ถนนศรีวิชัย หลังวัดสวนดอก สั่งเผ็ดน้อยได้']},
+ {id:'samluang',names:['바미 쌈르앙','Sam Lueang Noodles'],zone:'suthep',trip:['1 km','5–10'],car:true,start:540,end:180,
+  highlight:['치앙마이대 학생들이 야식으로 찾는 쫄깃한 달걀면과 똠얌 소스.','A CMU student favourite for springy egg noodles with tom yum sauce.','ร้านโปรดของเด็ก มช. เส้นบะหมี่เหนียวนุ่มกับซอสต้มยำ'],
+  meal:['바삭한 삼겹살 똠얌 비빔면','Dry tom yum noodles with crispy pork','บะหมี่แห้งหมูกรอบต้มยำ'],
+  order:'บะหมี่แห้งหมูกรอบต้มยำ',price:['한 그릇 ฿55','฿55 a bowl','ชามละ ฿55'],
+  note:['톤파욤 시장 앞, 치앙마이대 미술관 건너편이에요. 국물 없이 비벼 먹는 면은 ‘행(แห้ง)’으로 주문해요.','Opposite the CMU Art Center by Ton Payom Market. Ask for haeng (แห้ง) for dry noodles.','หน้าตลาดต้นพยอม ตรงข้ามหอศิลป์ มช. สั่งแบบแห้งแล้วคลุกซอสให้ทั่ว']},
+ {id:'mooyim',names:['무임 찜쭘','Moo Yim Jim Jum'],zone:'santitham',trip:['1.2 km','5–12'],car:true,start:1020,end:120,
+  highlight:['숯불 위 뚝배기에 고기와 채소를 익혀 먹는 산티탐의 인기 전골집이에요.','A Santitham favourite for sharing clay-pot hot pot over charcoal.','ร้านจิ้มจุ่มยอดนิยมย่านสันติธรรม ใช้หม้อดินตั้งบนเตาถ่าน'],
+  meal:['돼지고기 찜쭘과 당면','Pork hot pot and glass noodles','จิ้มจุ่มหมูกับวุ้นเส้น'],
+  order:'จิ้มจุ่มหมู · หมูเด้ง · วุ้นเส้น',price:['1인 ฿101–250','฿101–250 pp','฿101–250/คน'],
+  note:['테완 로드 5/2. 원하는 재료를 접시별로 골라 둘이 나누세요. 지도와 안내가 달라 이른 마감 시각을 적용했어요.','5/2 Taewan Road. Pick small plates to share. We use the earlier posted closing time.','5/2 ถนนเทวัญ เลือกเครื่องทีละจานมาแบ่งกัน เวลาในแต่ละแหล่งต่างกันจึงใช้เวลาปิดที่เร็วกว่า']},
+ {id:'paper',names:['미 끄라닷 · 종이국수','Paper Noodles'],zone:'north',trip:['1.7 km','7–13'],car:true,start:0,end:240,
+  hours:['추천 시간 00:00–04:00 · 현금만','Best 00:00–04:00 · Cash only','แนะนำ 00:00–04:00 · เงินสดเท่านั้น'],
+  highlight:['창푸악 시장에서 40년 넘게 야식을 팔아 온 달걀면 노포예요.','This market stall has served late-night noodles for over 40 years.','ร้านบะหมี่มื้อดึกในตลาดช้างเผือกที่ขายมานานกว่า 40 ปี'],
+  meal:['돼지구이 달걀면 또는 마늘 닭고기면','Roast pork or garlic chicken noodles','บะหมี่หมูแดงหรือบะหมี่ไก่กระเทียม'],
+  order:'บะหมี่หมูแดง / บะหมี่ไก่กระเทียม',price:['한 그릇 ฿20–40','฿20–40 a bowl','ชามละ ฿20–40'],
+  note:['창푸악 아침시장 안 사당 앞이에요. 자료마다 영업시간이 달라 겹치는 시간만 표시했어요.','Inside the morning market by the shrine. Only the hours common to the different listings are shown.','อยู่หน้าศาลเจ้าในตลาดเช้าช้างเผือก เวลาเปิดไม่ตรงกัน จึงแสดงเฉพาะช่วงที่แหล่งข้อมูลระบุตรงกัน']},
+ {id:'makham',names:['카오똠 나이 마캄','Khao Tom · Chef Makham'],zone:'north',trip:['1.7 km','7–13'],car:true,start:1020,end:240,
+  highlight:['흰죽 한 그릇이 1밧인 곳으로 알려져 있어요. 반찬은 따로 골라요.','Known for one-baht rice porridge. Order shared sides separately.','ขึ้นชื่อเรื่องข้าวต้มบาทเดียว สั่งกับข้าวแยกมาแบ่งกัน'],
+  meal:['흰죽, 공심채 볶음과 돼지고기 오믈렛','Rice porridge, morning glory and a pork omelette','ข้าวต้ม ผัดผักบุ้งไฟแดง และไข่เจียวหมูสับ'],
+  order:'ข้าวต้ม · ผัดผักบุ้งไฟแดง · ไข่เจียวหมูสับ',price:['죽 ฿1 · 반찬 별도','Porridge ฿1 + sides','ข้าวต้ม ฿1 ไม่รวมกับข้าว'],
+  note:['님만의 밧디아오와 다른 가게예요. 창푸악 로드의 나이 마캄을 찾으세요. 새벽 3시가 넘었다면 전화 확인을 권해요.','Choose Chef Makham on Chang Phueak Road. Call first after 03:00.','เลือกร้านนายมะขาม ถนนช้างเผือก หลังตีสามแนะนำให้โทรเช็กก่อน']},
+ {id:'sukigate',names:['수끼 창푸악 · 북문 본점','Suki Chang Phueak · North Gate'],zone:'north',trip:['1.7 km','7–13'],car:true,start:1020,end:1440,
+  highlight:['센 불에 볶아 불향이 나는 당면과 아삭한 배추로 유명해요.','Known for smoky glass noodles and crisp cabbage tossed over high heat.','ขึ้นชื่อเรื่องวุ้นเส้นและผักกาดขาวกรอบที่ผัดไฟแรงจนหอมกระทะ'],
+  meal:['돼지고기 볶음 수끼','Stir-fried pork suki','สุกี้แห้งหมู'],
+  order:'สุกี้แห้งหมู',price:['돼지고기 ฿59','Pork suki ฿59','สุกี้หมู ฿59'],
+  note:['일정표에 있는 치앙마이대 후문점과 다른 북문 본점이에요. 주말에는 도착하자마자 대기표부터 받으세요.','This is the North Gate stall. The CMU branch in the itinerary is elsewhere. Get a queue ticket on arrival, especially at weekends.','สาขาประตูช้างเผือก คนละร้านกับสาขาหลัง มช. ในแผน วันหยุดให้รับบัตรคิวก่อน']},
+ {id:'cowboy',names:['카우보이 모자 족발덮밥','Cowboy Hat Lady'],zone:'north',trip:['1.7 km','7–13'],car:true,start:1020,end:1380,
+  hours:['매일 17:00–23:00 · 자정 전 마감','Daily 17:00–23:00 · Before midnight','ทุกวัน 17:00–23:00 · ปิดก่อนเที่ยงคืน'],
+  highlight:['북문 야시장에서 카우보이 모자로 유명한 윈난식 족발덮밥 노점이에요.','A North Gate landmark for Yunnan-style braised pork leg over rice.','ร้านขาหมูสไตล์ยูนนานเจ้าดังหน้าประตูช้างเผือก สังเกตหมวกคาวบอย'],
+  meal:['푹 조린 족발덮밥','Braised pork leg on rice','ข้าวขาหมู'],
+  order:'ข้าวขาหมูธรรมดา ไม่ใส่ไส้',price:['보통 ฿60 · 특 ฿80','Regular ฿60 · Large ฿80','ธรรมดา ฿60 · พิเศษ ฿80'],
+  note:['위 문구는 보통 크기에 내장을 빼는 주문이에요. 달걀은 ‘เพิ่มไข่’라고 추가하세요.','The phrase asks for a regular plate without intestines. Say เพิ่มไข่ to add an egg.','สั่งธรรมดาไม่ใส่ไส้ ถ้าอยากได้ไข่ให้บอกว่าเพิ่มไข่']},
+ {id:'lam',names:['룽램 카오똠 · 올드타운','Uncle Lam · Old Town'],zone:'oldtown',trip:['2 km','8–15'],car:true,start:1020,end:120,
+  highlight:['일요 야시장 거리에서 흰죽과 태국식 반찬을 나눠 먹기 좋은 곳이에요.','A rice porridge spot on Sunday Walking Street with plenty of sides to share.','ร้านข้าวต้มบนถนนคนเดินวันอาทิตย์ มีกับข้าวให้เลือกหลายอย่าง'],
+  meal:['흰죽, 태국식 오믈렛과 채소 볶음','Rice porridge, Thai omelette and stir-fried greens','ข้าวต้ม ไข่เจียว และผัดยอดมะระไฟแดง'],
+  order:'ข้าวต้ม · ไข่เจียว · ผัดยอดมะระไฟแดง',price:['1인 ฿101–250','฿101–250 pp','฿101–250/คน'],
+  note:['랏차담넌 로드 끌랑위앙 사거리에 있어요. 일요일 야시장 시간에는 큰길에서 내려 걸어 들어가세요.','At Klang Wiang junction on Ratchadamnoen Road. During Sunday Walking Street, walk in from the edge of the market.','สี่แยกกลางเวียง ถนนราชดำเนิน ช่วงถนนคนเดินวันอาทิตย์แนะนำให้เดินเข้าจากขอบตลาด']},
+ {id:'bamee',names:['바미 끼아오 맨 · 본점','Ba-Mee-Man · Original'],zone:'east',trip:['4.2 km','12–22'],car:true,start:1020,end:90,
+  highlight:['싼빠코이 시장 맞은편에서 차슈 완탕면과 돼지뼈 국물로 알려진 집이에요.','A San Pa Koi favourite for wonton noodles and pork bone broth.','ร้านบะหมี่เกี๊ยวและซุปกระดูกเจ้าดังตรงข้ามตลาดสันป่าข่อย'],
+  meal:['돼지고기 차슈 완탕면','Wonton noodle soup with roast pork','บะหมี่เกี๊ยวน้ำหมูแดง'],
+  order:'บะหมี่เกี๊ยวน้ำหมูแดง · ซุปกระดูกหมู',price:['1인 ฿100 미만','Under ฿100 pp','ต่ำกว่า ฿100/คน'],
+  note:['밤에는 일찍 닫는 주니어점과 헷갈리지 않게 짜른므앙 로드의 1호점(สาขา 1)을 찾으세요.','Pick branch 1 on Charoen Muang Road. The nearby Junior branch closes earlier.','เลือกสาขา 1 ถนนเจริญเมือง ร้านจูเนียร์ใกล้กันปิดเร็วกว่า']},
+ {id:'sanpakoi',names:['카놈찐 싼빠코이','Sanpakoi Kanomjeen'],zone:'east',trip:['4.2 km','12–22'],car:true,start:660,end:1380,exceptions:{0:0},
+  hours:['월–토 11:00–23:00 · 일요일 휴무','Mon–Sat 11:00–23:00 · Closed Sun','จ.–ส. 11:00–23:00 · หยุดวันอาทิตย์'],
+  highlight:['1977년에 문을 연 통캄시장 쌀국수집으로 미쉐린 가이드에 소개됐어요.','This stall in Thongkam Market has been serving rice noodles since 1977 and appears in the Michelin Guide.','ร้านขนมจีนตลาดทองคำเปิดตั้งแต่ปี 2520 มีชื่อในมิชลิน ไกด์'],
+  meal:['북부식 남응이아오 쌀국수','Northern nam ngiao rice noodles','ขนมจีนน้ำเงี้ยว'],
+  order:'ขนมจีนน้ำเงี้ยว เพิ่มไข่ต้มยางมะตูม',price:['기본 ฿30 · 달걀 별도','฿30 before extras','ธรรมดา ฿30 ไม่รวมไข่'],
+  note:['통캄시장 안에서 주문한 뒤 계산하고 자리에 앉아요. 위 문구는 반숙 달걀을 추가하는 주문이에요.','Order and pay at the stall before sitting down. The Thai phrase adds a soft-boiled egg.','สั่งและจ่ายเงินที่ร้านในตลาดทองคำก่อนหาที่นั่ง ประโยคนี้สั่งเพิ่มไข่ต้มยางมะตูม']}
 ];
+// The original guide mixes route lengths and straight-line distances.
+const supperOrder=['23','baht','niyom','makrut','tomclub','kradong','samluang','mooyim','mauyum','tori','sukigate','paper','makham','cowboy','lam','jok','bamee','sanpakoi','midnight'];
+supperData.sort((a,b)=>supperOrder.indexOf(a.id)-supperOrder.indexOf(b.id));
 let supperFilter='all';
 const supper24=()=>T('24시간','24 hours','24 ชั่วโมง');
 function supperStatus(p,d,m){
  if(p.any)return {open:true,label:supper24()};
+ // Use the opening day's calendar for a service that crosses midnight.
  const evening=m>=p.start, day=evening?d:(d+6)%7;
- const end=p.exceptions?.[day]??p.end, left=Math.abs(end)+(evening?1440:0)-m;
+ const end=p.exceptions?.[day]??p.end;
+ const closing=Math.abs(end)+(Math.abs(end)<p.start?1440:0);
+ const left=closing-(m+(evening?0:1440));
  if(!end||left<=0)return {open:false,label:T('영업 전·종료','Closed','ปิดอยู่')};
  if(end<0)return {open:false,check:true,label:T('전화 확인','Call first','โทรเช็ก')};
  const until=p.kitchen||end, remaining=left-(end-until);
+ if(p.id==='paper')return {open:true,soon:remaining<=45,label:T('추천 시간','Best time','ช่วงแนะนำ')+' · '+tmin(until)};
  if(remaining<=0)return {open:false,label:T('주문 마감','Kitchen closed','ครัวปิดแล้ว')};
  return {open:true,soon:remaining<=45,label:(remaining<=45?T('마감 임박','Closing soon','ใกล้ปิด'):T('영업 중','Open','เปิดอยู่'))+' · '+tmin(until)};
 }
@@ -2620,22 +2786,23 @@ function supperRoute(place,mode){
 function supperCard(p,status){
  const r=supperRefs[p.id],place=PLACES[p.id]||r;
  const thai=place.TH||r.th, name=PLACES[p.id]?place[S.lang]:T(...p.names,thai);
- const trip=p.trip[1]?(p.car?T('차량','Car','รถ'):T('도보','Walk','เดิน'))+' '+p.trip[1]+T('분',' min',' นาที')+' · '+p.trip[0]:T('직선 ','Direct ','ระยะตรง ')+p.trip[0];
+ const trip=p.highlight?T('차량 약 '+p.trip[1]+'분 · 직선 약 ','~'+p.trip[1]+' min by car · ~','รถประมาณ '+p.trip[1]+' นาที · ระยะตรง ~')+p.trip[0]:p.trip[1]?(p.car?T('차량','Car','รถ'):T('도보','Walk','เดิน'))+' '+p.trip[1]+T('분',' min',' นาที')+' · '+p.trip[0]:T('직선 ','Direct ','ระยะตรง ')+p.trip[0];
  const hours=p.any?supper24():p.hours?T(...p.hours):T('매일 ','Daily ','ทุกวัน ')+tmin(p.start)+'–'+tmin(p.end);
  const tel=guides[p.id]?.tel||r.tel;
  const refs=r?[r.source,r.second]:[guides[p.id].refs[0][1],p.extra||guides[p.id].refs[1][1]];
  const walk=T('도보','Walk','เดิน'),car=T('차량','Car','รถ');
  return `<article class="card supCard" data-place="${p.id}">
- <div class="spread wrap"><span class="supArea">${plZones()[p.zone]}</span><b class="supStatus ${status.soon||status.check?'warnTime':status.open?'isOpen':''}">${status.label}</b></div>
+ <div class="spread wrap"><span class="supArea">${supperAreaName(p.zone,true)}</span><b class="supStatus ${status.soon||status.check?'warnTime':status.open?'isOpen':''}">${status.label}</b></div>
  <h3>${esc(name)}</h3>${S.lang!=='TH'?'<div lang="th" class="supThai">'+esc(thai)+'</div>':''}
  <div class="supInfo">${icon('clock',15)}${hours}</div>
  <div class="supInfo">${icon(p.car?'car':'walk',15)}S17 · ${trip}</div>
+ ${p.highlight?'<p class="supWhy">'+T(...p.highlight)+'</p>':''}
  <div class="supMeal"><strong>${T(...p.meal)}</strong><span>${T(...p.price)}</span></div>
  <div class="supActions">${link(supperRoute(place,p.car?'driving':'walking'),'S17 '+(p.car?car:walk),p.car?'car':'walk','btn primary')}${link(place.url,T('지도·후기','Map & reviews','แผนที่·รีวิว'),'pin')}${link('tel:'+tel,T('전화','Call','โทร'),'phone')}</div>
  <details ontoggle="supperKeep(this)"><summary>${T('태국어 주문·방문 팁','Order in Thai & tips','วิธีสั่งและคำแนะนำ')}${icon('chevron',16)}</summary>
  <b lang="th">${p.order}</b><p>${T(...p.note)}</p>
  <div class="row wrap">${link(supperRoute(place,p.car?'walking':'driving'),'S17 '+(p.car?walk:car),p.car?'walk':'car','textbtn')}
- ${refs.map(u=>link(u,new URL(u).hostname.replace(/^www\./,''),'arrow','textbtn')).join('')}</div></details></article>`;
+ ${refs.filter(Boolean).map(u=>link(u,new URL(u).hostname.replace(/^www\./,''),'arrow','textbtn')).join('')}</div></details></article>`;
 }
 const supperExpanded=new Set();
 function supperKeep(el){
@@ -2643,26 +2810,63 @@ function supperKeep(el){
  const k=el.closest('article').dataset.place;
  if(el.open)supperExpanded.add(k);else supperExpanded.delete(k);
 }
-function supperChoose(k){
- supperFilter=k;
- document.querySelectorAll('.supFilters button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===k)));
+const supperAreas=['nimman','suthep','santitham','north','oldtown','east'];
+const supperTimes=['all','open','late','24'];
+let supperArea='all';
+function supperAreaName(area,full=false){
+ const short={
+  all:T('전체 지역','All areas','ทุกย่าน'),nimman:plZones().nimman,
+  suthep:T('수텝','Suthep','สุเทพ'),santitham:plZones().santitham,
+  north:T('창푸악 북문','North Gate','ประตูช้างเผือก'),
+  oldtown:plZones().oldtown,east:T('핑강 동부권','Riverside','ริมปิง')
+ };
+ const longNames={suthep:T('수텝 · 수안독','Suthep · Suan Dok','สุเทพ · สวนดอก'),east:T('핑강 · 싼빠코이','Ping River · San Pa Koi','ริมปิง · สันป่าข่อย')};
+ return (full&&longNames[area])||short[area];
+}
+function supperTimeName(k){
+ return {all:T('전체','Any time','ทั้งหมด'),open:T('영업 중','Open now','เปิดอยู่'),late:T('자정 이후','After 12am','หลังเที่ยงคืน'),'24':supper24()}[k];
+}
+function supperChoose(k,area=false){
+ if(area)supperArea=k===supperArea?'all':k;
+ else supperFilter=k;
+ gSetUrl('supper');
  supperRefresh(true);
+}
+function supperReset(){
+ supperArea='all';supperChoose('all');
+}
+function supperMatch(p,s){
+ if(supperFilter==='open')return s.open;
+ if(supperFilter==='24')return p.any;
+ if(supperFilter==='late')return p.any||p.start===0||p.end<p.start;
+ return true;
 }
 function supperRefresh(force=false){
  const root=document.querySelector('#supGrid');if(!root)return;
  const [d,m]=plNow();
  document.querySelector('#supClock').textContent=tmin(m);
- const rows=supperData.map(p=>[p,supperStatus(p,d,m)]).filter(([p,s])=>supperFilter==='all'||(supperFilter==='open'?s.open:supperFilter==='24'?p.any:p.zone==='nimman'));
- const key=rows.map(([p,s])=>p.id+s.label).join('|');
+ const candidates=supperData.map(p=>[p,supperStatus(p,d,m)]).filter(([p,s])=>supperMatch(p,s));
+ const rows=candidates.filter(([p])=>supperArea==='all'||p.zone===supperArea);
+ const key=candidates.map(([p,s])=>p.id+s.label).join('|');
  if(!force&&root.dataset.state===key)return;
  root.dataset.state=key;
+ document.querySelectorAll('.supFilters button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===supperFilter)));
+ document.querySelectorAll('[data-area-pick]').forEach(b=>{
+  const area=b.dataset.areaPick;
+  b.setAttribute('aria-pressed',String(area===supperArea));
+  b.querySelector('span').textContent=area==='all'?candidates.length:candidates.filter(([p])=>p.zone===area).length;
+ });
  const n=rows.length;
- document.querySelector('#supCount').textContent=T(n+'곳 · S17에서 가까운 순',n+' places · Nearest to S17 first',n+' ร้าน · เรียงจากใกล้ S17');
- root.innerHTML=rows.map(([p,s])=>supperCard(p,s)).join('');
- for(const article of root.children)if(supperExpanded.has(article.dataset.place))article.querySelector('details').open=true;
+ document.querySelector('#supCount').textContent=supperAreaName(supperArea,true)+' · '+T(n+'곳',n+(n===1?' place':' places'),n+' ร้าน');
+ const hint=document.querySelector('#supHint');
+ hint.textContent=supperFilter==='late'?T('평소 자정 이후에도 여는 곳이에요. 표시된 영업 상태는 지금 현지 시각 기준이에요.','These places usually serve after midnight. Badges show current local hours.','ร้านที่ปกติเปิดหลังเที่ยงคืน ป้ายสถานะอิงเวลาท้องถิ่นตอนนี้'):T('치앙마이 현지 시각 기준 · 주방은 먼저 닫을 수 있어요.','Chiang Mai time · Kitchens may close earlier.','เวลาท้องถิ่นเชียงใหม่ · ครัวอาจปิดก่อนร้าน');
+ root.innerHTML=n?rows.map(([p,s])=>supperCard(p,s)).join(''):`<div class="card supEmpty"><h3>${T('이 조건에 맞는 식당이 없어요.','No matching restaurants','ไม่พบร้านตามเงื่อนไข')}</h3>
+ <div class="row wrap"><button class="btn primary" onclick="supperChoose('all')">${supperAreaName(supperArea)} · ${T('모든 시간','Any time','ทุกเวลา')}</button>
+ <button class="btn" onclick="supperChoose('all',true)">${supperAreaName('all')} · ${supperTimeName(supperFilter)}</button></div></div>`;
+ for(const article of root.querySelectorAll('article'))if(supperExpanded.has(article.dataset.place))article.querySelector('details').open=true;
 }
 function supperScreen(){
- const filters={all:T('전체','All','ทั้งหมด'),open:T('영업 중','Open now','เปิดอยู่'),'24':supper24(),nimman:plZones().nimman};
+ const areaButton=k=>`<button type="button" data-area-pick="${k}" aria-pressed="${supperArea===k}" onclick="supperChoose('${k}',true)">${supperAreaName(k)}<span></span></button>`;
  return `<section class="supPage">
  <div class="supHero">
  <svg class="supArt" viewBox="0 0 460 160" aria-hidden="true">
@@ -2698,11 +2902,14 @@ function supperScreen(){
  <div class="supHeading"><div class="tiny">CHIANG MAI</div><h2>${T('심야식당','Late-night eats','ร้านมื้อดึก')}</h2>
  <div class="row">${icon('clock',15)}<time id="supClock"></time> <span>ICT</span></div></div>
  </div>
- <div class="supFilters" role="group" aria-label="${T('식당 필터','Filter restaurants','กรองร้าน')}">${['all','open','24','nimman'].map(k=>`<button data-filter="${k}" aria-pressed="${supperFilter===k}" onclick="supperChoose('${k}')">${filters[k]}</button>`).join('')}</div>
+ <div class="supFilters" role="group" aria-label="${T('영업시간','Hours','เวลาเปิด')}">${supperTimes.map(k=>`<button data-filter="${k}" aria-pressed="${supperFilter===k}" onclick="supperChoose('${k}')">${supperTimeName(k)}</button>`).join('')}</div>
+ <div class="supRegion" role="group" aria-label="${T('지역 선택','Choose area','เลือกย่าน')}">
+ <div class="spread"><b>${icon('pin',15)} ${T('지역별 보기','Explore by area','เลือกย่าน')}</b>${areaButton('all')}</div>
+ <div class="supAreas">${supperAreas.map(areaButton).join('')}</div></div>
  <div class="spread wrap supLegend"><b id="supCount" aria-live="polite"></b><button class="textbtn" onclick="document.getElementById('supAsk').showModal()">${icon('phone',14)}${T('주문 마감 묻기','Ask last order','ถามเวลาปิดครัว')}</button></div>
- <p class="supHint">${T('치앙마이 현지 시각과 게시된 영업시간 기준이에요. 주방은 먼저 닫을 수 있어요.','Based on posted hours in Chiang Mai. Kitchens may close earlier.','อิงเวลาเชียงใหม่และเวลาที่ร้านแจ้ง ครัวอาจปิดก่อนร้าน')}</p>
+ <p id="supHint" class="supHint"></p>
  <div id="supGrid"></div>
- <p class="supHint">${T('가격은 메뉴와 방문 후기를 참고한 예시예요. 이동 시간은 S17 출발 예상치이며, 직선거리는 실제 도보 경로와 달라요.','Prices are examples from menus and reviews. Travel times are estimates from S17. Direct distances are not walking routes.','ราคาอ้างอิงจากเมนูและรีวิว เวลาเดินทางโดยประมาณจาก S17 ระยะตรงไม่ใช่ระยะเดินจริง')}</p>
+ <p class="supHint">${T('가격은 메뉴와 방문 후기를 참고한 예시예요. S17 출발 차량 시간은 교통 상황에 따라 달라져요. 직선거리는 주변 시장이나 교차로를 기준으로 한 근삿값을 포함해요.','Prices are examples from menus and reviews. Travel times are estimates from S17. Straight-line estimates may use nearby markets or junctions.','ราคาอ้างอิงจากเมนูและรีวิว เวลาเดินทางโดยประมาณจาก S17 ระยะตรงบางแห่งประมาณจากตลาดหรือแยกใกล้ร้าน')}</p>
  <dialog id="supAsk"><form method="dialog"><h3>${T('지금 주문할 수 있나요? 마지막 주문은 몇 시인가요?','Can we still order? What time is the last order?','สอบถามเวลาปิดรับออเดอร์')}</h3>
  <p lang="th">ตอนนี้ยังสั่งอาหารได้ไหมครับ<br>รับออเดอร์ถึงกี่โมงครับ</p><button class="btn primary">${T('닫기','Close','ปิด')}</button></form></dialog></section>`;
 }
@@ -2728,7 +2935,7 @@ function nightPanel(){
   '<h3 id="ntTitle">'+T('S17 근처에서 둘이 먹을 야식','Late supper for two near S17','มื้อดึกสำหรับสองคนใกล้ S17')+'</h3>'+
   '<p>'+T('배고프면 한 곳만, 피곤하면 바로 쉬어요.','Pick one place, or turn in if you’re tired.','เลือกแค่ร้านเดียว ถ้าเหนื่อยก็พักได้เลย')+'</p></header>'+
   picks.map(item).join('')+
-  `<button class="btn primary" onclick="go('supper')">${icon('food',16)}${T('심야식당 9곳 모두 보기','All 9 late-night spots','ดูร้านมื้อดึกทั้ง 9 ร้าน')}${icon('chevron',16)}</button>`+
+  `<button class="btn primary" onclick="supperArea=supperFilter='all';go('supper')">${icon('food',16)}${T('심야식당 '+supperData.length+'곳 모두 보기','All '+supperData.length+' late-night spots','ดูร้านมื้อดึกทั้ง '+supperData.length+' ร้าน')}${icon('chevron',16)}</button>`+
   '<footer class="ntFoot"><p>'+T('표시된 시각은 영업 종료 시간이에요. 마하랍과 마하니욤은 주방이 먼저 닫을 수 있으니 출발 전에 전화해 보세요.','Times are for closing. Call Maha Larb or Ma-Ha-Ni-Yom before leaving as kitchens may close earlier.','เวลาที่ระบุคือเวลาปิดร้าน ครัวอาจปิดก่อน แนะนำให้โทรถามมหาลาบหรือมหานิยมก่อนออกไป')+'</p>'+
   '<details><summary>'+T('태국어로 마지막 주문 시간 묻기','Ask about last orders in Thai','สอบถามเวลาปิดรับออเดอร์')+'</summary><b lang="th">ตอนนี้ยังสั่งอาหารได้ไหมครับ รับออเดอร์ถึงกี่โมงครับ</b></details></footer></section>';
 }
@@ -2754,7 +2961,7 @@ function gSetUrl(t){
   if(t==='guide'||t==='parking'||t==='maps'||(t==='plan'&&!all))u.searchParams.set(t,19+S.day);
   if(t==='maps'&&fxMode){u.searchParams.set('show',fxMode);if(fxFocus)u.searchParams.set('point',fxFocus)}
   if(t==='money'&&fxExpand)u.searchParams.set('tool','usd');
-  if(t==='supper')u.searchParams.set('tool','supper');
+  u.searchParams.delete('area');u.searchParams.delete('hours');if(t==='supper'){u.searchParams.set('tool','supper');if(supperArea!=='all')u.searchParams.set('area',supperArea);if(supperFilter!=='all')u.searchParams.set('hours',supperFilter)}
   if(t==='more')u.searchParams.set('tool','cash');
   history.replaceState(history.state,'',u)
  }catch(e){}
@@ -2931,7 +3138,7 @@ if(S.tab==='maps'&&['fx','atm'].includes(linkedParams.get('show'))){
 }
 const linkedTool=linkedParams.get('tool');
 if(linkedTool==='usd'){S.tab='money';fxExpand=true}
-if(linkedTool==='supper')S.tab='supper';
+if(linkedTool==='supper'){S.tab='supper';const a=linkedParams.get('area'),f=linkedParams.get('hours');if(supperAreas.includes(a))supperArea=a;if(supperTimes.includes(f))supperFilter=f}
 if(linkedTool==='cash')S.tab='more';
 function updateLive(){
  const n=clock();if(tick.date===n.date&&tick.min===n.min)return;
